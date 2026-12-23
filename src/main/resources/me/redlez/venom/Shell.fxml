@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+<BorderPane xmlns:fx="http://javafx.com/fxml/1" fx:controller="me.redlez.venom.ShellController" styleClass="shell">
+<top><HBox spacing="10" alignment="CENTER_LEFT" styleClass="titlebar" onMousePressed="#press" onMouseDragged="#drag"><Label text="VENOM" styleClass="brand" wrapText="true"/><Region HBox.hgrow="ALWAYS"/><Button text="—" onAction="#minimize" styleClass="win"/><Button text="□" onAction="#maximize" styleClass="win"/><Button text="✕" onAction="#close" styleClass="win"/></HBox></top><left><VBox fx:id="sidebar" styleClass="sidebar" spacing="6" prefWidth="180"><Button text="Home" userData="Home" onAction="#navigate" styleClass="nav" maxWidth="Infinity"/><Button text="Modpacks" userData="Modpacks" onAction="#navigate" styleClass="nav" maxWidth="Infinity"/><Button text="Pack maker" userData="Maker" onAction="#navigate" styleClass="nav" maxWidth="Infinity"/><Button text="Controllers" userData="Controllers" onAction="#navigate" styleClass="nav" maxWidth="Infinity"/><Button text="Friends" userData="Friends" onAction="#navigate" styleClass="nav" maxWidth="Infinity"/><Button text="Settings" userData="Settings" onAction="#navigate" styleClass="nav" maxWidth="Infinity"/><Region VBox.vgrow="ALWAYS"/><Label fx:id="user" styleClass="muted"/><Button text="Switch account" onAction="#logout" styleClass=""/></VBox></left><center><StackPane fx:id="content"/></center>
+</BorderPane>

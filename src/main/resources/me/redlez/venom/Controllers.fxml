@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+<VBox xmlns:fx="http://javafx.com/fxml/1" fx:controller="me.redlez.venom.ControllersController" spacing="16" styleClass="page">
+<Label text="Controllers" styleClass="title" wrapText="true"/><Label text="Pick your gamepad and a support mod to add to your pack." styleClass="muted" wrapText="true"/><ComboBox fx:id="pad"/><ComboBox fx:id="mod"/><CheckBox text="Enable controller support" selected="true"/><Button text="Add mod to pack" onAction="#addMod" styleClass="primary"/>
+</VBox>

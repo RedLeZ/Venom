@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+<VBox xmlns:fx="http://javafx.com/fxml/1" fx:controller="me.redlez.venom.HomeController" spacing="16" styleClass="page">
+<Label text="Home" styleClass="title" wrapText="true"/><HBox spacing="10" alignment="CENTER_LEFT" ><Label text="Type" styleClass="muted" wrapText="true"/><ComboBox fx:id="type"/><Label text="Version" styleClass="muted" wrapText="true"/><ComboBox fx:id="version"/><Label text="Loader" styleClass="muted" wrapText="true"/><ComboBox fx:id="loader"/></HBox><Button text="PLAY" onAction="#play" styleClass="play"/><Label text="Aternos servers" styleClass="heading" wrapText="true"/><ListView fx:id="servers" VBox.vgrow="ALWAYS"/>
+</VBox>

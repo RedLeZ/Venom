@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+<VBox xmlns:fx="http://javafx.com/fxml/1" fx:controller="me.redlez.venom.FriendsController" spacing="16" styleClass="page">
+<Label text="Friends" styleClass="title" wrapText="true"/><HBox spacing="10" alignment="CENTER_LEFT" ><TextField promptText="Friend's player name" HBox.hgrow="ALWAYS"/><Button text="Add friend" onAction="#add" styleClass="primary"/></HBox><ListView fx:id="list" VBox.vgrow="ALWAYS"/>
+</VBox>
