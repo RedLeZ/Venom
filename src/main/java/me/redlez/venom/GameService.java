@@ -22,9 +22,6 @@ final class GameService {
   return dir.isBlank() ? MinecraftRuntime.defaultGameDirectory().resolveSibling(".venom") : Path.of(dir);
  }
 
- // TODO: ask your website whether this player signed in with a Minecraft account that owns the game.
- private static boolean verified() { return "1".equals(System.getenv("VENOM_DEV_OFFLINE")); }
-
  static final RuntimeListener LISTENER = new RuntimeListener() {
   @Override public void onLog(String m) {
    append(m);
@@ -80,7 +77,6 @@ final class GameService {
  static void play(String version, String loader, String loaderVersion, Path instance, Runnable started) {
   if (version == null) { status.set("Pick a version first."); return; }
   if (loader.equals("NeoForge")) { status.set("NeoForge isn't supported yet."); return; }
-  if (!verified()) { status.set("This account isn't verified yet, so it can't play."); return; }
   Path dir = gameDir();
   String name = username, java = prefs.get("java", ""), args = prefs.get("jvm", "").trim();
   int ram = Memory.chosen(), width = prefs.getInt("width", 0), height = prefs.getInt("height", 0);
