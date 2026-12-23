@@ -24,6 +24,18 @@ public final class HttpFiles {
 
     public void download(String url, Path destination, String expectedSha1, long expectedSize, String task)
             throws IOException, InterruptedException {
+        for (int attempt = 1; ; attempt++) {
+            try { downloadOnce(url, destination, expectedSha1, expectedSize, task); return; }
+            catch (IOException e) {
+                if (attempt == 3) throw e;
+                listener.onLog("Retrying " + task + " (" + attempt + "/2): " + e.getMessage());
+                Thread.sleep(500L * attempt);
+            }
+        }
+    }
+
+    private void downloadOnce(String url, Path destination, String expectedSha1, long expectedSize, String task)
+            throws IOException, InterruptedException {
         Files.createDirectories(destination.toAbsolutePath().getParent());
         if (isValid(destination, expectedSha1, expectedSize)) {
             long cachedSize=Files.size(destination);
@@ -32,15 +44,14 @@ public final class HttpFiles {
             listener.onTaskCompleted(task);
             return;
         }
-        Path temp=destination.resolveSibling(destination.getFileName()+".part");
-        Files.deleteIfExists(temp);
+        Path temp=Files.createTempFile(destination.toAbsolutePath().getParent(),"dl-",".part");
         HttpRequest req=HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofMinutes(10))
                 .header("User-Agent", "DragonRuntime/0.1 (https://github.com/RedLeZ)").GET().build();
         HttpResponse<InputStream> response=client.send(req,HttpResponse.BodyHandlers.ofInputStream());
-        if(response.statusCode()<200||response.statusCode()>=300){response.body().close();throw new IOException("HTTP "+response.statusCode()+" downloading "+url);}
+        if(response.statusCode()<200||response.statusCode()>=300){Files.deleteIfExists(temp);response.body().close();throw new IOException("HTTP "+response.statusCode()+" downloading "+url);}
         long copied=0; long total=expectedSize>0?expectedSize:response.headers().firstValueAsLong("Content-Length").orElse(-1);
         listener.onTaskStarted(task,total);
-        try(InputStream in=response.body();OutputStream out=Files.newOutputStream(temp,StandardOpenOption.CREATE_NEW)){
+        try(InputStream in=response.body();OutputStream out=Files.newOutputStream(temp)){
             byte[] buffer=new byte[64*1024];int read;while((read=in.read(buffer))!=-1){out.write(buffer,0,read);copied+=read;listener.onProgress(task,copied,total);}
         }catch(IOException | RuntimeException t){Files.deleteIfExists(temp);listener.onError(task,t);throw t;}
         if(expectedSize>0&&copied!=expectedSize){Files.deleteIfExists(temp);IOException e=new IOException("Size mismatch for "+task+": expected "+expectedSize+", got "+copied);listener.onError(task,e);throw e;}

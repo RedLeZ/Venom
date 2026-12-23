@@ -12,13 +12,19 @@ import javafx.geometry.Rectangle2D;
 
 public class ShellController {
  static ShellController instance;
- @FXML private VBox sidebar;
+ @FXML private HBox sidebar;
+ @FXML private Label status;
+ @FXML private ProgressBar bar;
  @FXML private StackPane content;
  @FXML private Label user;
  private double dx, dy;
  private Rectangle2D restore;
 
- @FXML void initialize() { instance = this; logout(); }
+ @FXML void initialize() { instance = this;
+  status.textProperty().bind(GameService.status);
+  bar.progressProperty().bind(GameService.progress);
+  bar.visibleProperty().bind(GameService.busy);
+  logout(); }
 
  void signedIn(String name) {
   user.setText(name); GameService.username = name;

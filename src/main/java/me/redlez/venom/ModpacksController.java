@@ -12,11 +12,17 @@ import java.util.function.Consumer;
 
 public class ModpacksController {
  @FXML private TextField query;
- @FXML private ComboBox<String> version, loader, category, sort;
+ @FXML private ComboBox<String> version, category, sort;
+ @FXML private VBox rail;
+ @FXML private ScrollPane scroll;
+ @FXML private Button previousButton, nextButton;
+ @FXML private Label pageLabel;
+ private String loaderFilter = "";
+ private int page;
  @FXML private TilePane grid;
  @FXML private VBox browse, detail;
  @FXML private FlowPane shots;
- @FXML private Label packName, status;
+ @FXML private Label packName;
  @FXML private Button installButton, playButton;
  @FXML private TextArea description, changelog;
  @FXML private ListView<String> mods, versions;
@@ -26,10 +32,8 @@ public class ModpacksController {
 
  @FXML void initialize() {
   fill(version, "Any version", "1.21.8", "1.21.1", "1.20.1", "1.19.2", "1.18.2", "1.16.5", "1.12.2");
-  fill(loader, "Any loader", "Fabric", "Forge", "Quilt", "NeoForge");
   fill(category, "Any category", "Adventure", "Technology", "Magic", "Optimization");
   fill(sort, "Downloads", "Updated", "Newest");
-  status.textProperty().bind(GameService.status);
   installButton.disableProperty().bind(GameService.busy);
   GameService.busy.addListener(new javafx.beans.value.WeakChangeListener<>(busyListener));
   versions.getSelectionModel().selectedIndexProperty().addListener((o, a, i) -> {
@@ -48,28 +52,73 @@ public class ModpacksController {
   t.setDaemon(true); t.start();
  }
 
- @FXML void search() {
+ @FXML void search() { page = 0; fetch(); }
+ @FXML void previousPage() { page--; fetch(); }
+ @FXML void nextPage() { page++; fetch(); }
+ @FXML void pickLoader(javafx.event.ActionEvent e) {
+  Button picked = (Button) e.getSource();
+  rail.getChildren().forEach(n -> n.getStyleClass().remove("active"));
+  picked.getStyleClass().add("active");
+  loaderFilter = (String) picked.getUserData();
+  back(); search();
+ }
+
+ private void fetch() {
   if (sort.getValue() == null) return;
   var facets = new StringBuilder("[[\"project_type:modpack\"]");
   if (version.getSelectionModel().getSelectedIndex() > 0) facets.append(",[\"versions:" + version.getValue() + "\"]");
-  for (var box : List.of(loader, category))
-   if (box.getSelectionModel().getSelectedIndex() > 0) facets.append(",[\"categories:" + box.getValue().toLowerCase(Locale.ROOT) + "\"]");
-  String path = "search?limit=24&index=" + sort.getValue().toLowerCase(Locale.ROOT)
+  if (category.getSelectionModel().getSelectedIndex() > 0) facets.append(",[\"categories:" + category.getValue().toLowerCase(Locale.ROOT) + "\"]");
+  if (!loaderFilter.isEmpty()) facets.append(",[\"categories:" + loaderFilter + "\"]");
+  String path = "search?limit=24&offset=" + page * 24 + "&index=" + sort.getValue().toLowerCase(Locale.ROOT)
     + "&query=" + ModpackService.enc(query.getText()) + "&facets=" + ModpackService.enc(facets + "]");
   int number = ++searchNumber;
-  load(() -> Json.array(Json.get(ModpackService.get(path), "hits")), hits -> {
+  previousButton.setDisable(true); nextButton.setDisable(true); pageLabel.setText("Loading...");
+  load(() -> ModpackService.get(path), result -> {
    if (number != searchNumber) return;
-   grid.getChildren().clear();
-   for (Object hit : hits) {
-    String title = Json.string(Json.get(hit, "title"), ""), icon = Json.string(Json.get(hit, "icon_url"), "");
-    Button card = new Button(title + "\nby " + Json.string(Json.get(hit, "author"), ""));
-    card.getStyleClass().add("pack");
-    card.setContentDisplay(ContentDisplay.TOP);
-    if (!icon.isBlank()) card.setGraphic(new ImageView(new Image(icon, 64, 64, true, true, true)));
-    card.setOnAction(e -> open(Json.string(Json.get(hit, "project_id"), ""), title));
-    grid.getChildren().add(card);
-   }
+   int pages = (int) Math.max(1, (Json.longValue(Json.get(result, "total_hits"), 0) + 23) / 24);
+   pageLabel.setText("Page " + (page + 1) + " of " + pages);
+   previousButton.setDisable(page == 0);
+   nextButton.setDisable(page + 1 >= pages);
+   grid.getChildren().setAll(Json.array(Json.get(result, "hits")).stream().map(this::card).toList());
+   scroll.setVvalue(0);
   });
+ }
+
+ private javafx.scene.Node card(Object hit) {
+  String id = Json.string(Json.get(hit, "project_id"), ""), title = Json.string(Json.get(hit, "title"), "");
+  String art = Json.string(Json.get(hit, "featured_gallery"), Json.string(Json.get(hit, "icon_url"), ""));
+  Region picture = new Region();
+  if (!art.isBlank()) picture.setBackground(new Background(new BackgroundImage(new Image(art, 440, 0, true, true, true),
+    BackgroundRepeat.NO_REPEAT, BackgroundRepeat.NO_REPEAT, BackgroundPosition.CENTER,
+    new BackgroundSize(BackgroundSize.AUTO, BackgroundSize.AUTO, false, false, false, true))));
+  Label name = new Label(title);
+  name.getStyleClass().add("card-name");
+  name.setMaxWidth(Double.MAX_VALUE);
+  StackPane.setAlignment(name, javafx.geometry.Pos.BOTTOM_CENTER);
+
+  Label about = new Label(Json.string(Json.get(hit, "description"), ""));
+  about.setWrapText(true);
+  VBox.setVgrow(about, Priority.ALWAYS);
+  about.setMaxHeight(Double.MAX_VALUE);
+  boolean ready = ModpackService.installed(id) != null;
+  Button main = new Button(ready ? "Play" : "Install"), info = new Button("Info");
+  main.getStyleClass().add("primary");
+  main.disableProperty().bind(GameService.busy);
+  info.setOnAction(e -> open(id, title));
+  main.setOnAction(e -> {
+   projectId = id;
+   if (ready) play();
+   else load(() -> Json.array(ModpackService.get("project/" + id + "/version")), list -> {
+    if (!list.isEmpty() && !GameService.busy.get()) ModpackService.install(id, list.get(0));
+   });
+  });
+  VBox hover = new VBox(6, new Label(title), about, new javafx.scene.layout.HBox(8, main, info));
+  hover.getStyleClass().add("hover");
+  StackPane card = new StackPane(picture, name, hover);
+  card.getStyleClass().add("tile");
+  card.setPrefSize(220, 140);
+  hover.visibleProperty().bind(card.hoverProperty());
+  return card;
  }
 
  private void open(String id, String title) {
@@ -96,6 +145,7 @@ public class ModpacksController {
   if (projectId == null) return;
   Properties info = ModpackService.installed(projectId);
   playButton.setDisable(info == null || GameService.busy.get());
+  if (!GameService.busy.get() && detail.isVisible() == false) fetch();
   mods.getItems().setAll(info == null ? new String[0] : info.getProperty("files", "").split("\n"));
  }
  @FXML void back() { detail.setVisible(false); browse.setVisible(true); }

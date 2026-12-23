@@ -11,6 +11,9 @@ final class GameService {
  static String username;
  static final StringProperty status = new SimpleStringProperty(""), log = new SimpleStringProperty("");
  static final BooleanProperty busy = new SimpleBooleanProperty();
+ static final DoubleProperty progress = new SimpleDoubleProperty(-1);
+ private static final java.util.concurrent.atomic.AtomicInteger done = new java.util.concurrent.atomic.AtomicInteger();
+ private static volatile int total;
  static final Preferences prefs = Preferences.userNodeForPackage(GameService.class);
  private static volatile long lastProgress;
 
@@ -23,7 +26,15 @@ final class GameService {
  private static boolean verified() { return "1".equals(System.getenv("VENOM_DEV_OFFLINE")); }
 
  static final RuntimeListener LISTENER = new RuntimeListener() {
-  @Override public void onLog(String m) { append(m); }
+  @Override public void onLog(String m) {
+   append(m);
+   var files = java.util.regex.Pattern.compile(": (\\d+) files").matcher(m);
+   if (files.find()) { done.set(0); total = Integer.parseInt(files.group(1)); }
+  }
+  @Override public void onTaskCompleted(String task) {
+   int n = done.incrementAndGet(), all = total;
+   if (all > 0 && (n % 25 == 0 || n >= all)) Platform.runLater(() -> progress.set(Math.min(1, (double) n / all)));
+  }
   @Override public void onGameOutput(String line) { append(line); }
   @Override public void onProgress(String task, long done, long total) {
    long now = System.currentTimeMillis();
@@ -57,7 +68,7 @@ final class GameService {
   Path dir = gameDir();
   String name = username, java = prefs.get("java", ""), args = prefs.get("jvm", "").trim();
   int ram = prefs.getInt("ram", 4), width = prefs.getInt("width", 0), height = prefs.getInt("height", 0);
-  busy.set(true); status.set("Preparing Minecraft " + version);
+  total = 0; progress.set(-1); busy.set(true); status.set("Preparing Minecraft " + version);
   Thread worker = new Thread(() -> {
    try (MinecraftRuntime runtime = MinecraftRuntime.builder().gameDirectory(dir).listener(LISTENER).build()) {
     String id = version;
@@ -76,7 +87,7 @@ final class GameService {
     if (width > 0 && height > 0) request.resolution(width, height);
     if (!args.isEmpty()) for (String a : args.split("\\s+")) request.addJvmArgument(a);
     GameProcess game = runtime.launch(request.build());
-    Platform.runLater(() -> { status.set("Minecraft is running"); started.run(); });
+    Platform.runLater(() -> { progress.set(1); status.set("Minecraft is running"); started.run(); });
     int code = game.waitFor();
     Platform.runLater(() -> status.set(code == 0 ? "Minecraft closed" : "Minecraft crashed (code " + code + "). See the log in Settings."));
    } catch (Exception e) {

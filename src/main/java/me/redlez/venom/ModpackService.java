@@ -19,7 +19,7 @@ final class ModpackService {
  static Path instance(String projectId) { return GameService.gameDir().resolve("instances").resolve(projectId); }
 
  static void install(String projectId, Object version) {
-  GameService.busy.set(true); GameService.status.set("Installing modpack");
+  GameService.progress.set(-1); GameService.busy.set(true); GameService.status.set("Installing modpack");
   Path dir = instance(projectId);
   Thread t = new Thread(() -> {
    String result = "Modpack installed";
@@ -37,7 +37,10 @@ final class ModpackService {
      for (String[] l : new String[][]{{"fabric-loader", "Fabric"}, {"quilt-loader", "Quilt"}, {"forge", "Forge"}, {"neoforge", "NeoForge"}})
       if (deps.containsKey(l[0])) { info.setProperty("loader", l[1]); info.setProperty("loaderVersion", Json.string(deps.get(l[0]), "")); }
      var mods = new ArrayList<String>();
+     double count = Json.array(Json.get(index, "files")).size(); int step = 0;
      for (Object f : Json.array(Json.get(index, "files"))) {
+      double fraction = ++step / count;
+      Platform.runLater(() -> GameService.progress.set(fraction));
       if ("unsupported".equals(Json.string(Json.get(Json.get(f, "env"), "client"), ""))) continue;
       String url = Json.string(Json.array(Json.get(f, "downloads")).get(0), "");
       if (!HOSTS.contains(URI.create(url).getHost())) throw new IOException("Blocked download host: " + url);
