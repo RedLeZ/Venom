@@ -40,10 +40,28 @@ public class ModpacksController {
   versions.getSelectionModel().selectedIndexProperty().addListener((o, a, i) -> {
    if (i.intValue() >= 0) changelog.setText(Json.string(Json.get(releases.get(i.intValue()), "changelog"), ""));
   });
+  loadLoaderIcons();
   search();
   if (pending != null) { open(pending[0], pending[1]); pending = null; }
  }
  private final javafx.beans.value.ChangeListener<Boolean> busyListener = (o, a, b) -> refresh();
+ /** Uses the loader icons Modrinth publishes; the names stay if they can't be loaded. */
+ private void loadLoaderIcons() {
+  load(() -> Json.array(ModpackService.get("tag/loader")), tags -> {
+   for (var node : rail.getChildren()) {
+    Button button = (Button) node;
+    for (Object tag : tags) {
+     if (!Json.string(Json.get(tag, "name"), "").equals(button.getUserData())) continue;
+     Image icon = Images.svg(Json.string(Json.get(tag, "icon"), ""), 48);
+     if (icon == null) continue;
+     ImageView view = new ImageView(icon);
+     view.setFitWidth(22); view.setFitHeight(22);
+     button.setGraphic(view);
+     button.setContentDisplay(ContentDisplay.TOP);
+    }
+   }
+  });
+ }
  private void fill(ComboBox<String> box, String... items) { box.getItems().setAll(items); box.getSelectionModel().selectFirst(); }
 
  private <T> void load(Callable<T> work, Consumer<T> done) {

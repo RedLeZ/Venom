@@ -63,7 +63,7 @@
 .titlebar .nav.active { -fx-border-color: #e0343f; -fx-background-color: transparent; -fx-effect: dropshadow(gaussian, rgba(224,52,63,0.5), 12, 0.1, 0, 2); }
 .chip { -fx-padding: 5 14; -fx-background-color: #2c2d32; -fx-background-radius: 4; }
 .footer { -fx-padding: 6 16; -fx-background-color: #17181a; }
-.rail { -fx-min-width: 44; -fx-min-height: 40; -fx-background-color: #232428; -fx-background-radius: 6; }
+.rail { -fx-min-width: 74; -fx-pref-width: 74; -fx-min-height: 52; -fx-padding: 8 2; -fx-font-size: 11px; -fx-background-color: #232428; -fx-background-radius: 6; }
 .rail.active { -fx-border-color: #e0343f; -fx-border-radius: 6; }
 .tile { -fx-background-color: #2c2d32; -fx-background-radius: 6; }
 .tile:hover { -fx-effect: dropshadow(gaussian, rgba(224,52,63,0.6), 18, 0.15, 0, 0); }

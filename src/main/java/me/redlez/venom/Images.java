@@ -19,6 +19,22 @@ final class Images {
   @Override protected boolean removeEldestEntry(Map.Entry<String, Image> e) { return size() > 150; }
  });
 
+ /** Renders a small SVG, painting "currentColor" in the launcher's light text colour. */
+ static Image svg(String source, int size) {
+  var bytes = source.replace("currentColor", "#eeeaea").getBytes(java.nio.charset.StandardCharsets.UTF_8);
+  var document = new com.github.weisj.jsvg.parser.SVGLoader().load(new ByteArrayInputStream(bytes));
+  if (document == null) return null;
+  var canvas = new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB);
+  var g = canvas.createGraphics();
+  g.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING, java.awt.RenderingHints.VALUE_ANTIALIAS_ON);
+  g.setRenderingHint(java.awt.RenderingHints.KEY_STROKE_CONTROL, java.awt.RenderingHints.VALUE_STROKE_PURE);
+  document.render((javax.swing.JComponent) null, g, new com.github.weisj.jsvg.attributes.ViewBox(0, 0, size, size));
+  g.dispose();
+  var image = new WritableImage(size, size);
+  image.getPixelWriter().setPixels(0, 0, size, size, PixelFormat.getIntArgbInstance(), canvas.getRGB(0, 0, size, size, null, 0, size), 0, size);
+  return image;
+ }
+
  static void load(String url, int maxWidth, Consumer<Image> done) {
   if (url.isBlank()) return;
   String key = maxWidth + " " + url;

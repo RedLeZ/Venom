@@ -8,6 +8,7 @@ module me.redlez.venom {
  requires org.lwjgl.natives;
  requires org.lwjgl.glfw.natives;
  requires java.desktop;
+ requires jsvg;
  requires com.twelvemonkeys.imageio.webp;
  requires jdk.management;
  uses me.redlez.dragonruntime.loader.LoaderProvider;

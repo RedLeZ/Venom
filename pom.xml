@@ -82,6 +82,7 @@
         <dependency><groupId>org.lwjgl</groupId><artifactId>lwjgl-glfw</artifactId><version>3.3.6</version></dependency>
         <dependency><groupId>org.lwjgl</groupId><artifactId>lwjgl</artifactId><version>3.3.6</version><classifier>natives-windows</classifier></dependency>
         <dependency><groupId>org.lwjgl</groupId><artifactId>lwjgl-glfw</artifactId><version>3.3.6</version><classifier>natives-windows</classifier></dependency>
+        <dependency><groupId>com.github.weisj</groupId><artifactId>jsvg</artifactId><version>1.6.1</version></dependency>
         </dependencies>
 
   <build>
