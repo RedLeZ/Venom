@@ -3,51 +3,67 @@ package me.redlez.venom;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
-import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
 import me.redlez.dragonruntime.internal.Json;
 import java.nio.file.Path;
 import java.util.*;
 
 public class MakerController {
- private record Hit(String id, String title) { @Override public String toString() { return title; } }
  private interface Work { Runnable run() throws Exception; }
- @FXML private StackPane steps;
- @FXML private Label stepName;
+ @FXML private VBox start, editor, results;
+ @FXML private ScrollPane scroll;
+ @FXML private Label pageLabel;
  @FXML private TextField name, description, query;
- @FXML private ComboBox<String> version, loader;
- @FXML private CheckBox auto;
- @FXML private ListView<Hit> results;
+ @FXML private ComboBox<String> version, loader, category, sort;
+ @FXML private CheckBox auto, snapshots;
  @FXML private ListView<PackDraft.Mod> chosen;
  @FXML private ListView<String> files, problems;
- private final String[] names = {"Basics", "Mods", "Extras", "Check", "Export"};
- private static int step;
+ private static boolean editing;
+ private List<me.redlez.dragonruntime.model.VersionInfo> all = List.of();
+ private int page, searchNumber;
 
  @FXML void initialize() {
-  version.getItems().setAll("1.21.8", "1.21.1", "1.20.1", "1.19.2", "1.18.2", "1.16.5", "1.12.2");
   loader.getItems().setAll("Fabric", "Forge", "Quilt", "NeoForge");
-  fill();
+  category.getItems().setAll("Any category", "Optimization", "Adventure", "Technology", "Magic", "Decoration", "Utility", "Worldgen", "Equipment", "Food", "Storage", "Library");
+  sort.getItems().setAll("Relevance", "Downloads", "Follows", "Newest", "Updated");
+  category.getSelectionModel().selectFirst(); sort.getSelectionModel().select(1);
   name.textProperty().addListener((o, a, v) -> PackDraft.name = v);
   description.textProperty().addListener((o, a, v) -> PackDraft.description = v);
-  version.valueProperty().addListener((o, a, v) -> { PackDraft.mc = v; results.getItems().clear(); });
-  loader.valueProperty().addListener((o, a, v) -> { PackDraft.loader = v; results.getItems().clear(); });
-  show();
+  version.valueProperty().addListener((o, a, v) -> { if (v != null && !v.equals(PackDraft.mc)) { PackDraft.mc = v; searchMods(); } });
+  loader.valueProperty().addListener((o, a, v) -> { if (v != null && !v.equals(PackDraft.loader)) { PackDraft.loader = v; searchMods(); } });
+  if (editing) open();
+  view();
+  Thread t = new Thread(() -> {
+   try (var runtime = me.redlez.dragonruntime.MinecraftRuntime.builder().gameDirectory(GameService.gameDir()).build()) {
+    var list = runtime.versions().list();
+    Platform.runLater(() -> { all = list; showVersions(); });
+   } catch (Exception e) { Platform.runLater(() -> GameService.status.set("Couldn't load versions.")); }
+  });
+  t.setDaemon(true); t.start();
  }
- private void fill() {
+ private void view() { start.setVisible(!editing); editor.setVisible(editing); }
+ private void open() {
+  editing = true; view();
   name.setText(PackDraft.name); description.setText(PackDraft.description);
-  version.setValue(PackDraft.mc); loader.setValue(PackDraft.loader);
-  refresh();
+  loader.setValue(PackDraft.loader);
+  showVersions(); refresh(); searchMods();
+ }
+ @FXML void showVersions() {
+  String current = PackDraft.mc;
+  version.getItems().setAll(all.stream().filter(v -> v.type().equals("release") || snapshots.isSelected() && v.type().equals("snapshot"))
+    .map(v -> v.id()).filter(id -> id.matches("[A-Za-z0-9._-]+")).toList());
+  version.setValue(current);
+ }
+ @FXML void create() { PackDraft.reset(); problems.getItems().clear(); open(); }
+ @FXML void startOver() {
+  var sure = new Alert(Alert.AlertType.CONFIRMATION, "Leave this pack? Changes you haven't exported will be lost when you start another one.");
+  if (sure.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK) { editing = false; view(); }
  }
  private void refresh() {
   chosen.getItems().setAll(PackDraft.mods.values());
   files.getItems().setAll(PackDraft.extras.keySet());
  }
- private void show() {
-  for (int i = 0; i < names.length; i++) steps.getChildren().get(i).setVisible(i == step);
-  stepName.setText("Pack maker: " + names[step] + " (" + (step + 1) + " of 5)");
- }
- @FXML void next() { step = Math.min(step + 1, 4); show(); }
- @FXML void previous() { step = Math.max(step - 1, 0); show(); }
 
  /** Runs slow work in the background, then applies its result on the UI thread. */
  private void run(String message, Work work) {
@@ -64,35 +80,76 @@ public class MakerController {
   t.setDaemon(true); t.start();
  }
 
- @FXML void searchMods() {
-  String path = "search?limit=30&query=" + ModpackService.enc(query.getText()) + "&facets=" + ModpackService.enc(
-    "[[\"project_type:mod\"],[\"versions:" + PackDraft.mc + "\"],[\"categories:" + PackDraft.loader.toLowerCase(Locale.ROOT) + "\"]]");
-  run("Searching", () -> {
-   var hits = Json.array(Json.get(ModpackService.get(path), "hits")).stream()
-     .map(h -> new Hit(Json.string(Json.get(h, "project_id"), ""), Json.string(Json.get(h, "title"), ""))).toList();
-   return () -> results.getItems().setAll(hits);
+ @FXML void searchMods() { page = 0; fetch(); }
+ @FXML void previousPage() { if (page > 0) { page--; fetch(); } }
+ @FXML void nextPage() { page++; fetch(); }
+
+ // Separate from run() so browsing never gets blocked while something else is busy.
+ private void fetch() {
+  if (!editing || sort.getValue() == null) return;
+  String facets = "[[\"project_type:mod\"],[\"versions:" + PackDraft.mc + "\"],[\"categories:" + PackDraft.loader.toLowerCase(Locale.ROOT) + "\"]"
+    + (category.getSelectionModel().getSelectedIndex() > 0 ? ",[\"categories:" + category.getValue().toLowerCase(Locale.ROOT) + "\"]" : "") + "]";
+  String path = "search?limit=20&offset=" + page * 20 + "&index=" + sort.getValue().toLowerCase(Locale.ROOT)
+    + "&query=" + ModpackService.enc(query.getText()) + "&facets=" + ModpackService.enc(facets);
+  int number = ++searchNumber;
+  pageLabel.setText("Loading...");
+  Thread t = new Thread(() -> {
+   try {
+    Object found = ModpackService.get(path);
+    Platform.runLater(() -> {
+     if (number != searchNumber) return;
+     long pages = Math.max(1, (Json.longValue(Json.get(found, "total_hits"), 0) + 19) / 20);
+     pageLabel.setText("Page " + (page + 1) + " of " + pages);
+     results.getChildren().setAll(Json.array(Json.get(found, "hits")).stream().map(this::row).toList());
+     scroll.setVvalue(0);
+    });
+   } catch (Exception e) { Platform.runLater(() -> pageLabel.setText("Couldn't reach Modrinth")); }
   });
+  t.setDaemon(true); t.start();
  }
- @FXML void add() {
-  Hit hit = results.getSelectionModel().getSelectedItem();
-  if (hit == null) return;
-  boolean dependencies = auto.isSelected();
-  var copy = new LinkedHashMap<>(PackDraft.mods);
-  copy.remove(hit.id());
-  run("Adding " + hit.title(), () -> {
-   PackDraft.resolve(hit.id(), dependencies, copy);
-   return () -> { PackDraft.mods.putAll(copy); refresh(); };
+
+ private javafx.scene.Node row(Object hit) {
+  String id = Json.string(Json.get(hit, "project_id"), ""), title = Json.string(Json.get(hit, "title"), "");
+  String icon = Json.string(Json.get(hit, "icon_url"), "");
+  var picture = new javafx.scene.image.ImageView();
+  picture.setFitWidth(48); picture.setFitHeight(48);
+  if (!icon.isBlank()) picture.setImage(new javafx.scene.image.Image(icon, 48, 48, true, true, true));
+  Label heading = new Label(title + "   " + String.format("%,d", Json.longValue(Json.get(hit, "downloads"), 0)) + " downloads");
+  Label about = new Label(Json.string(Json.get(hit, "description"), ""));
+  about.setWrapText(true);
+  VBox text = new VBox(4, heading, about);
+  text.setMinWidth(0);
+  javafx.scene.layout.HBox.setHgrow(text, javafx.scene.layout.Priority.ALWAYS);
+  Button add = new Button(PackDraft.mods.containsKey(id) ? "Added" : "Add");
+  add.getStyleClass().add("primary");
+  add.setMinWidth(70);
+  add.setDisable(PackDraft.mods.containsKey(id));
+  add.setOnAction(e -> {
+   boolean dependencies = auto.isSelected();
+   var copy = new LinkedHashMap<>(PackDraft.mods);
+   run("Adding " + title, () -> {
+    PackDraft.resolve(id, dependencies, copy);
+    return () -> { PackDraft.mods.putAll(copy); add.setText("Added"); add.setDisable(true); refresh(); };
+   });
   });
+  var line = new javafx.scene.layout.HBox(12, picture, text, add);
+  line.getStyleClass().add("mod-row");
+  line.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+  return line;
  }
+
  @FXML void remove() {
   var mod = chosen.getSelectionModel().getSelectedItem();
-  if (mod != null) { PackDraft.mods.remove(mod.project()); refresh(); }
+  if (mod != null) { PackDraft.mods.remove(mod.project()); refresh(); fetch(); }
  }
  @FXML void updateAll() {
   var ids = List.copyOf(PackDraft.mods.keySet());
   run("Updating mods", () -> {
    var fresh = new LinkedHashMap<String, PackDraft.Mod>();
-   for (String id : ids) PackDraft.resolve(id, true, fresh);
+   for (String id : ids) {
+    if (id.startsWith("http")) fresh.put(id, PackDraft.mods.get(id));
+    else PackDraft.resolve(id, true, fresh);
+   }
    return () -> { PackDraft.mods.clear(); PackDraft.mods.putAll(fresh); refresh(); check(); };
   });
  }
@@ -105,7 +162,7 @@ public class MakerController {
  @FXML void addShaders() { pick("shaderpacks"); }
  @FXML void addConfigs() { pick("config"); }
  private void pick(String folder) {
-  var picked = new FileChooser().showOpenMultipleDialog(steps.getScene().getWindow());
+  var picked = new FileChooser().showOpenMultipleDialog(editor.getScene().getWindow());
   if (picked != null) picked.forEach(f -> PackDraft.extras.put(folder + "/" + f.getName(), f.toPath()));
   refresh();
  }
@@ -120,14 +177,20 @@ public class MakerController {
   return chooser;
  }
  @FXML void export() {
-  var file = packChooser().showSaveDialog(steps.getScene().getWindow());
+  var file = packChooser().showSaveDialog(editor.getScene().getWindow());
   if (file == null) return;
   run("Exporting", () -> { PackDraft.export(file.toPath()); return () -> GameService.status.set("Pack exported"); });
  }
  @FXML void importPack() {
-  var file = packChooser().showOpenDialog(steps.getScene().getWindow());
+  var chooser = new FileChooser();
+  chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Modpacks", "*.venompack", "*.mrpack"));
+  var file = chooser.showOpenDialog(start.getScene().getWindow());
   if (file == null) return;
-  run("Importing", () -> { PackDraft.load(file.toPath()); return this::fill; });
+  run("Importing", () -> {
+   if (file.getName().toLowerCase(Locale.ROOT).endsWith(".mrpack")) PackDraft.loadMrpack(file.toPath());
+   else PackDraft.load(file.toPath());
+   return () -> { problems.getItems().clear(); open(); };
+  });
  }
  @FXML void play() {
   if (PackDraft.name.isBlank()) { GameService.status.set("Give your pack a name first."); return; }

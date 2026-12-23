@@ -28,3 +28,6 @@
 .tile:hover { -fx-effect: dropshadow(gaussian, rgba(224,52,63,0.6), 18, 0.15, 0, 0); }
 .card-name { -fx-padding: 8 10; -fx-font-weight: bold; -fx-text-fill: white; -fx-background-color: rgba(20,20,23,0.82); }
 .hover { -fx-padding: 10; -fx-background-color: rgba(35,36,40,0.96); -fx-background-radius: 6; }
+.text-input, .text-input:focused { -fx-prompt-text-fill: white; }
+.tab-body { -fx-padding: 12 0 0 0; }
+.mod-row { -fx-padding: 10; -fx-background-color: #2c2d32; -fx-background-radius: 6; }

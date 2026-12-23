@@ -100,4 +100,43 @@ final class PackDraft {
   }
   return dir;
  }
+
+ static void reset() { name = ""; description = ""; mc = "1.21.1"; loader = "Fabric"; mods.clear(); extras.clear(); }
+
+ static void loadMrpack(Path file) throws Exception {
+  Path unpacked = Files.createDirectories(GameService.gameDir().resolve("imports").resolve(UUID.randomUUID().toString()));
+  try (var zip = new ZipFile(file.toFile())) {
+   Object index = Json.parse(new String(zip.getInputStream(zip.getEntry("modrinth.index.json")).readAllBytes(), java.nio.charset.StandardCharsets.UTF_8));
+   var deps = Json.object(Json.get(index, "dependencies"));
+   reset();
+   name = Json.string(Json.get(index, "name"), "Imported pack");
+   description = Json.string(Json.get(index, "summary"), "");
+   mc = Json.string(deps.get("minecraft"), mc);
+   for (String[] l : new String[][]{{"fabric-loader", "Fabric"}, {"quilt-loader", "Quilt"}, {"forge", "Forge"}, {"neoforge", "NeoForge"}})
+    if (deps.containsKey(l[0])) loader = l[1];
+   for (Object f : Json.array(Json.get(index, "files"))) {
+    String path = Json.string(Json.get(f, "path"), ""), url = Json.string(Json.array(Json.get(f, "downloads")).get(0), "");
+    String sha1 = Json.string(Json.get(Json.get(f, "hashes"), "sha1"), ""), jar = path.substring(path.lastIndexOf('/') + 1);
+    if (path.startsWith("mods/")) {
+     String[] parts = url.split("/data/");
+     String project = parts.length > 1 ? parts[1].split("/")[0] : url;
+     mods.put(project, new Mod(project, jar, url, sha1, jar, target(), ""));
+    } else {
+     if (!ModpackService.HOSTS.contains(URI.create(url).getHost())) throw new IOException("Blocked download host: " + url);
+     Path target = ModpackService.safe(unpacked, path);
+     ModpackService.http.download(url, target, sha1, 0, jar);
+     extras.put(path, target);
+    }
+   }
+   for (String prefix : new String[]{"overrides/", "client-overrides/"})
+    for (ZipEntry e : Collections.list(zip.entries())) {
+     if (e.isDirectory() || !e.getName().startsWith(prefix)) continue;
+     String relative = e.getName().substring(prefix.length());
+     Path target = ModpackService.safe(unpacked, relative);
+     Files.createDirectories(target.getParent());
+     Files.copy(zip.getInputStream(e), target, StandardCopyOption.REPLACE_EXISTING);
+     extras.put(relative, target);
+    }
+  }
+ }
 }
