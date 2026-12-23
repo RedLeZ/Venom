@@ -38,8 +38,10 @@ final class GameService {
   @Override public void onGameOutput(String line) { append(line); }
   @Override public void onProgress(String task, long done, long total) {
    long now = System.currentTimeMillis();
-   if (now - lastProgress < 100) return;
+   boolean java = task.startsWith("Java ");
+   if (now - lastProgress < 100 && !(java && done >= total)) return;
    lastProgress = now;
+   if (java) JavaPrompt.progress(done, total);
    Platform.runLater(() -> status.set("Downloading " + task));
   }
  };
@@ -68,7 +70,9 @@ final class GameService {
   Path dir = gameDir();
   String name = username, java = prefs.get("java", ""), args = prefs.get("jvm", "").trim();
   int ram = prefs.getInt("ram", 4), width = prefs.getInt("width", 0), height = prefs.getInt("height", 0);
-  total = 0; progress.set(-1); busy.set(true); status.set("Preparing Minecraft " + version);
+  total = 0; progress.set(-1); me.redlez.dragonruntime.internal.JavaRuntime.consent = JavaPrompt::ask;
+  me.redlez.dragonruntime.internal.JavaRuntime.outcome = JavaPrompt::finished;
+  busy.set(true); status.set("Preparing Minecraft " + version);
   Thread worker = new Thread(() -> {
    try (MinecraftRuntime runtime = MinecraftRuntime.builder().gameDirectory(dir).listener(LISTENER).build()) {
     String id = version;

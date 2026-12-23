@@ -15,6 +15,11 @@ import java.util.zip.*;
 public final class JavaRuntime {
     private JavaRuntime() { }
 
+    // Venom patch: let the app ask before downloading Java, and hear how it ended (null means success).
+    public static volatile java.util.function.IntPredicate consent;
+    public static volatile java.util.function.Consumer<String> outcome;
+    private static void report(String error){if(outcome!=null)outcome.accept(error);}
+
     public static Path select(Path requested, int requiredMajor, Path managedDirectory,
                               HttpFiles http, RuntimeListener listener) throws Exception {
         if (requested != null) {
@@ -42,8 +47,11 @@ public final class JavaRuntime {
         }
 
         listener.onLog("No Java "+requiredMajor+" runtime found; downloading a matching Eclipse Temurin runtime.");
-        try{return provision(requiredMajor,managedRoot,http,listener);}
+        if(consent!=null&&!consent.test(requiredMajor))
+            throw new IOException("Java "+requiredMajor+" is needed. Install it, then set its path in Settings.");
+        try{Path installed=provision(requiredMajor,managedRoot,http,listener);report(null);return installed;}
         catch(Exception provisioningFailure){
+            report(provisioningFailure.getMessage()+(newerSystemRuntimes.isEmpty()?"":"\nTrying a newer Java on this PC instead."));
             if(!newerSystemRuntimes.isEmpty()){
                 listener.onLog("Could not provision Java "+requiredMajor+"; falling back to an installed newer Java runtime.");
                 return newerSystemRuntimes.get(0);
