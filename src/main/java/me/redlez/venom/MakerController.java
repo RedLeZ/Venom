@@ -113,7 +113,8 @@ public class MakerController {
   String icon = Json.string(Json.get(hit, "icon_url"), "");
   var picture = new javafx.scene.image.ImageView();
   picture.setFitWidth(48); picture.setFitHeight(48);
-  if (!icon.isBlank()) picture.setImage(new javafx.scene.image.Image(icon, 48, 48, true, true, true));
+  picture.setPreserveRatio(true);
+  Images.load(icon, 96, picture::setImage);
   Label heading = new Label(title + "   " + String.format("%,d", Json.longValue(Json.get(hit, "downloads"), 0)) + " downloads");
   Label about = new Label(Json.string(Json.get(hit, "description"), ""));
   about.setWrapText(true);

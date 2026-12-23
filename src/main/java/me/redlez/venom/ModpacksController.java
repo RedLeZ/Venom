@@ -88,9 +88,11 @@ public class ModpacksController {
   String id = Json.string(Json.get(hit, "project_id"), ""), title = Json.string(Json.get(hit, "title"), "");
   String art = Json.string(Json.get(hit, "featured_gallery"), Json.string(Json.get(hit, "icon_url"), ""));
   Region picture = new Region();
-  if (!art.isBlank()) picture.setBackground(new Background(new BackgroundImage(new Image(art, 440, 0, true, true, true),
+  boolean gallery = !Json.string(Json.get(hit, "featured_gallery"), "").isBlank();
+  // Screenshots fill the card; icons are shown whole.
+  Images.load(art, 440, image -> picture.setBackground(new Background(new BackgroundImage(image,
     BackgroundRepeat.NO_REPEAT, BackgroundRepeat.NO_REPEAT, BackgroundPosition.CENTER,
-    new BackgroundSize(BackgroundSize.AUTO, BackgroundSize.AUTO, false, false, false, true))));
+    new BackgroundSize(BackgroundSize.AUTO, BackgroundSize.AUTO, false, false, !gallery, gallery)))));
   Label name = new Label(title);
   name.getStyleClass().add("card-name");
   name.setMaxWidth(Double.MAX_VALUE);
@@ -130,7 +132,9 @@ public class ModpacksController {
    if (!id.equals(projectId)) return;
    description.setText(Json.string(Json.get(project, "body"), ""));
    for (Object shot : Json.array(Json.get(project, "gallery")))
-    shots.getChildren().add(new ImageView(new Image(Json.string(Json.get(shot, "url"), ""), 320, 0, true, true, true)));
+    Images.load(Json.string(Json.get(shot, "url"), ""), 320, image -> {
+     if (id.equals(projectId)) shots.getChildren().add(new ImageView(image));
+    });
   });
   load(() -> Json.array(ModpackService.get("project/" + id + "/version")), list -> {
    if (!id.equals(projectId)) return;
