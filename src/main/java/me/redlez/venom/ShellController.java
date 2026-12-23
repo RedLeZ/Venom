@@ -13,6 +13,7 @@ import javafx.geometry.Rectangle2D;
 public class ShellController {
  static ShellController instance;
  @FXML private HBox sidebar;
+ @FXML private Button update;
  @FXML private Label status;
  @FXML private ProgressBar bar;
  @FXML private StackPane content;
@@ -21,6 +22,11 @@ public class ShellController {
  private Rectangle2D restore;
 
  @FXML void initialize() { instance = this;
+  UpdateChecker.latest.addListener((o, a, v) -> {
+   update.setText("Update " + v);
+   update.setVisible(true); update.setManaged(true);
+  });
+  UpdateChecker.start();
   status.textProperty().bind(GameService.status);
   bar.progressProperty().bind(GameService.progress);
   bar.visibleProperty().bind(GameService.busy);
@@ -31,6 +37,7 @@ public class ShellController {
   sidebar.setVisible(true); sidebar.setManaged(true);
   open((Button) sidebar.getChildren().get(0));
  }
+ @FXML void openUpdate() { UpdateChecker.openPage(); }
  @FXML void logout() { sidebar.setVisible(false); sidebar.setManaged(false); show("Login"); }
  @FXML void navigate(ActionEvent e) { open((Button) e.getSource()); }
  private void open(Button b) {
