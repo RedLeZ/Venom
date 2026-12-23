@@ -13,6 +13,7 @@ public class VenomApp extends javafx.application.Application {
   stage.initStyle(StageStyle.UNDECORATED);
   stage.setMinWidth(900); stage.setMinHeight(600);
   stage.setScene(scene); stage.setTitle("Venom Launcher");
+  stage.getIcons().add(new javafx.scene.image.Image(getClass().getResource("icon.png").toExternalForm()));
   WindowResizer.attach(stage);
   stage.show();
  }
