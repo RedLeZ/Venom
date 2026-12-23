@@ -19,6 +19,7 @@ public class ModpacksController {
  @FXML private Label pageLabel;
  private String loaderFilter = "";
  private int page;
+ static String[] pending; // {id, title} picked on the Home page
  @FXML private TilePane grid;
  @FXML private VBox browse, detail;
  @FXML private FlowPane shots;
@@ -40,6 +41,7 @@ public class ModpacksController {
    if (i.intValue() >= 0) changelog.setText(Json.string(Json.get(releases.get(i.intValue()), "changelog"), ""));
   });
   search();
+  if (pending != null) { open(pending[0], pending[1]); pending = null; }
  }
  private final javafx.beans.value.ChangeListener<Boolean> busyListener = (o, a, b) -> refresh();
  private void fill(ComboBox<String> box, String... items) { box.getItems().setAll(items); box.getSelectionModel().selectFirst(); }

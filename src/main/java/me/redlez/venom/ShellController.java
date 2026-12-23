@@ -46,6 +46,9 @@ public class ShellController {
   open((Button) sidebar.getChildren().get(0));
  }
  @FXML void openUpdate() { UpdateChecker.openPage(); }
+ void openPage(String page) {
+  sidebar.getChildren().stream().filter(n -> page.equals(n.getUserData())).findFirst().ifPresent(n -> open((Button) n));
+ }
  void goHome() { open((Button) sidebar.getChildren().get(0)); }
  @FXML void logout() {
   GameService.prefs.remove("username");

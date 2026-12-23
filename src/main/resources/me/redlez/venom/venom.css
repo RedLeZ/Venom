@@ -77,3 +77,5 @@
 .panel .scroll-pane, .panel .scroll-pane > .viewport { -fx-background-color: transparent; }
 .form { -fx-padding: 18 8; }
 .home { -fx-font-size: 20px; -fx-min-width: 48; }
+.hero { -fx-background-color: linear-gradient(to bottom right, #2a2b30, #3d1b21); -fx-background-radius: 14; -fx-padding: 16; }
+.stat { -fx-padding: 14 18; -fx-background-color: #27282d; -fx-background-radius: 10; -fx-border-radius: 10; }

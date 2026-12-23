@@ -63,6 +63,14 @@ final class GameService {
   play(version, loader, loader.equals("Forge") ? "recommended" : null, instanceFor(version), started);
  }
 
+ /** Keeps the last three things played, newest first. */
+ private static void remember(String version, String loader, String loaderVersion, Path instance) {
+  String entry = String.join("\t", version, loader, loaderVersion == null ? "" : loaderVersion, instance.toString());
+  var list = new java.util.ArrayList<>(prefs.get("recent", "").lines().toList());
+  list.remove(entry); list.add(0, entry);
+  prefs.put("recent", String.join("\n", list.subList(0, Math.min(3, list.size()))));
+ }
+
  private static Path instanceFor(String version) {
   if (version == null || !prefs.getBoolean("separate", false)) return gameDir();
   String[] p = version.split("\\.");
@@ -98,8 +106,12 @@ final class GameService {
     if (width > 0 && height > 0) request.resolution(width, height);
     if (!args.isEmpty()) for (String a : args.split("\\s+")) request.addJvmArgument(a);
     GameProcess game = runtime.launch(request.build());
+    remember(version, loader, loaderVersion, instance);
+    long began = System.currentTimeMillis();
+    prefs.putInt("launches", prefs.getInt("launches", 0) + 1);
     Platform.runLater(() -> { progress.set(1); status.set("Minecraft is running"); started.run(); });
     int code = game.waitFor();
+    prefs.putLong("playSeconds", prefs.getLong("playSeconds", 0) + (System.currentTimeMillis() - began) / 1000);
     Platform.runLater(() -> status.set(code == 0 ? "Minecraft closed" : "Minecraft crashed (code " + code + "). See the log in Settings."));
    } catch (Exception e) {
     append(e.toString());
