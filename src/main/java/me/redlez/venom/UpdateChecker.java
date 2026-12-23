@@ -7,19 +7,17 @@ import me.redlez.dragonruntime.internal.Json;
 import java.util.concurrent.*;
 
 final class UpdateChecker {
- static final String REPO = "OWNER/REPO"; // TODO: your public GitHub repo
- static final String VERSION = "1.0.0";   // raise this with every release
+ static final String REPO = "Redlez/Venom"; // TODO: your public GitHub repo
+ static final String VERSION = "1.0.1";   // raise this with every release
  static final StringProperty latest = new SimpleStringProperty("");
  private static volatile String page = "";
 
  static void start() {
-  if (REPO.equals("OWNER/REPO")) return;
   var timer = Executors.newSingleThreadScheduledExecutor(r -> { Thread t = new Thread(r, "venom-updates"); t.setDaemon(true); return t; });
   timer.scheduleWithFixedDelay(UpdateChecker::check, 6, 6, TimeUnit.HOURS);
  }
 
  static void check() {
-  if (REPO.equals("OWNER/REPO")) return;
   try {
    Object release = Json.parse(ModpackService.http.getText("https://api.github.com/repos/" + REPO + "/releases/latest"));
    String tag = Json.string(Json.get(release, "tag_name"), "").replaceFirst("^[vV]", "");
