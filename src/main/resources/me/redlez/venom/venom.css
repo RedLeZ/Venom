@@ -1,4 +1,45 @@
 .root { -fx-base: #2a2b2f; -fx-background: #1e1f22; -fx-control-inner-background: #25262a; -fx-accent: #c92a37; -fx-focus-color: #e8404c; -fx-faint-focus-color: transparent; -fx-font-family: "Segoe UI"; -fx-font-size: 13px; }
+/* Base controls. Keep these first so the class styles below still override them. */
+.button, .toggle-button { -fx-background-color: #34353b; -fx-background-radius: 8; -fx-border-radius: 8; -fx-border-color: transparent; -fx-text-fill: #eeeaea; -fx-padding: 8 16; -fx-cursor: hand; }
+.button:hover { -fx-background-color: #404149; -fx-border-color: rgba(224,52,63,0.6); }
+.button:pressed { -fx-translate-y: 1; }
+.button:focused { -fx-border-color: #e0343f; }
+.text-field, .text-area, .combo-box { -fx-background-color: #25262a; -fx-background-radius: 8; -fx-border-color: #3b3c43; -fx-border-radius: 8; }
+.text-field { -fx-padding: 8 12; -fx-text-fill: #eeeaea; }
+.text-field:focused, .text-area:focused, .combo-box:focused { -fx-border-color: #e0343f; }
+.text-area .content, .text-area .scroll-pane, .text-area .viewport { -fx-background-color: transparent; }
+.combo-box { -fx-cursor: hand; -fx-padding: 2 4; }
+.combo-box .list-cell { -fx-background-color: transparent; -fx-text-fill: #eeeaea; }
+.combo-box .arrow { -fx-background-color: #e0343f; }
+.combo-box-popup .list-view { -fx-background-color: #25262a; -fx-background-radius: 8; -fx-border-color: #3b3c43; -fx-border-radius: 8; -fx-padding: 4; }
+.list-view { -fx-background-color: #232428; -fx-background-radius: 8; -fx-padding: 4; }
+.list-cell { -fx-background-color: transparent; -fx-padding: 7 10; -fx-background-radius: 6; -fx-text-fill: #eeeaea; }
+.list-cell:filled:hover { -fx-background-color: #313238; }
+.list-cell:filled:selected { -fx-background-color: #5a232a; }
+.check-box { -fx-cursor: hand; }
+.check-box .box { -fx-background-color: #25262a; -fx-border-color: #55565f; -fx-background-radius: 5; -fx-border-radius: 5; -fx-padding: 4; }
+.check-box:selected .box { -fx-background-color: #c92a37; -fx-border-color: #e0343f; }
+.check-box:selected .mark { -fx-background-color: white; }
+.slider .track { -fx-background-color: #3b3c43; -fx-background-radius: 4; -fx-pref-height: 6; }
+.slider .thumb { -fx-background-color: #e0343f; -fx-background-radius: 10; -fx-pref-width: 18; -fx-pref-height: 18; -fx-effect: dropshadow(gaussian, rgba(224,52,63,0.7), 10, 0.2, 0, 0); }
+.progress-bar > .track { -fx-background-color: #2c2d32; -fx-background-radius: 6; }
+.progress-bar > .bar { -fx-background-color: linear-gradient(to right, #a51d29, #ff4a57); -fx-background-radius: 6; -fx-background-insets: 0; -fx-padding: 4; }
+.scroll-pane, .scroll-pane > .viewport { -fx-background-color: transparent; -fx-padding: 0; }
+.scroll-bar, .scroll-bar .track { -fx-background-color: transparent; }
+.scroll-bar .thumb { -fx-background-color: #4a4b53; -fx-background-radius: 6; }
+.scroll-bar .thumb:hover { -fx-background-color: #c92a37; }
+.scroll-bar .increment-button, .scroll-bar .decrement-button { -fx-background-color: transparent; -fx-padding: 0; }
+.scroll-bar .increment-arrow, .scroll-bar .decrement-arrow { -fx-shape: ""; -fx-padding: 0; }
+.scroll-bar:vertical { -fx-pref-width: 10; }
+.scroll-bar:horizontal { -fx-pref-height: 10; }
+.tab-pane > .tab-header-area > .tab-header-background { -fx-background-color: transparent; -fx-effect: null; }
+.tab-pane > .tab-header-area > .headers-region > .tab { -fx-background-color: transparent; -fx-border-color: transparent; -fx-border-width: 0 0 2 0; -fx-padding: 7 14; -fx-cursor: hand; }
+.tab-pane > .tab-header-area > .headers-region > .tab:selected { -fx-border-color: #e0343f; }
+.tab-pane .focus-indicator { -fx-border-color: transparent; }
+.titled-pane > .title { -fx-background-color: #2c2d32; -fx-background-radius: 8; -fx-padding: 8 12; }
+.titled-pane > .content { -fx-background-color: transparent; -fx-border-color: transparent; }
+.dialog-pane, .dialog-pane > .header-panel { -fx-background-color: #27282c; }
+
 .shell { -fx-background-color: #1e1f22; -fx-border-color: #4a1e24; }
 .titlebar { -fx-padding: 6 8 6 16; -fx-background-color: #17181a; }
 .brand { -fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #ff4a57; -fx-effect: dropshadow(gaussian, #e0343f, 12, 0.3, 0, 0); }
