@@ -1,6 +1,11 @@
 package me.redlez.venom;
 
+import javafx.animation.*;
 import javafx.application.Platform;
+import javafx.geometry.Insets;
+import javafx.util.Duration;
+import java.io.*;
+import java.nio.file.*;
 import javafx.fxml.FXMLLoader;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
@@ -8,17 +13,23 @@ import javafx.scene.control.*;
 import javafx.scene.image.*;
 import javafx.scene.layout.VBox;
 import javafx.stage.*;
+
+import java.util.Objects;
 import java.util.concurrent.*;
 
 public class VenomApp extends javafx.application.Application {
  @Override public void start(Stage stage) {
-  var icon = new Image(getClass().getResource("icon.png").toExternalForm());
+  var icon = new Image(Objects.requireNonNull(getClass().getResource("icon.png")).toExternalForm());
   var logo = new ImageView(icon);
   logo.setFitWidth(96); logo.setFitHeight(96);
-  var bar = new ProgressBar(-1);
-  bar.setPrefWidth(200);
-  var box = new VBox(16, logo, new Label("Checking for updates..."), bar);
+  var status = new Label("Checking for updates...");
+  var detail = new Label("Contacting GitHub");
+  detail.getStyleClass().add("muted");
+  var bar = new ProgressBar(0);
+  bar.setPrefWidth(220);
+  var box = new VBox(14, logo, status, bar, detail);
   box.setAlignment(Pos.CENTER);
+  box.setPadding(new Insets(16));
   box.getStyleClass().add("shell");
   var splash = new Stage(StageStyle.UNDECORATED);
   splash.getIcons().add(icon);
@@ -26,11 +37,60 @@ public class VenomApp extends javafx.application.Application {
   splash.show();
   splash.centerOnScreen();
 
-  // Never wait more than a few seconds, so the launcher still opens when offline.
-  CompletableFuture.runAsync(UpdateChecker::check)
-    .completeOnTimeout(null, 6, TimeUnit.SECONDS)
-    .thenCombine(CompletableFuture.runAsync(() -> {}, CompletableFuture.delayedExecutor(1, TimeUnit.SECONDS)), (a, b) -> a)
-    .whenComplete((a, error) -> Platform.runLater(() -> { openLauncher(stage, icon); splash.close(); }));
+  // The bar fills while we wait, up to the 6 second limit, so the launcher still opens when offline.
+  var waiting = new Timeline(new KeyFrame(Duration.seconds(6), new KeyValue(bar.progressProperty(), 0.6)));
+  waiting.play();
+
+  CompletableFuture.supplyAsync(UpdateChecker::check)
+    .completeOnTimeout("Update check is slow, skipping", 6, TimeUnit.SECONDS)
+    .whenComplete((result, error) -> Platform.runLater(() -> {
+     waiting.stop();
+     bar.setProgress(0.7);
+     detail.setText(error == null ? result : "Couldn't check for updates, skipping");
+     after(0.8, () -> {
+      status.setText("Loading launcher...");
+      bar.setProgress(0.85);
+      // A short pause lets the text appear before the window is built.
+      after(0.2, () -> {
+       try {
+        openLauncher(stage, icon);
+        splash.close();
+       } catch (Throwable e) {
+        showFailure(box, status, bar, detail, e);
+       }
+      });
+     });
+    }));
+ }
+
+ private static void after(double seconds, Runnable next) {
+  var pause = new PauseTransition(Duration.seconds(seconds));
+  pause.setOnFinished(e -> next.run());
+  pause.play();
+ }
+
+ /** Shows why the launcher couldn't open, instead of leaving the splash spinning forever. */
+ private void showFailure(VBox box, Label status, ProgressBar bar, Label detail, Throwable error) {
+  error.printStackTrace();
+  Throwable cause = error;
+  while (cause.getCause() != null && cause.getCause() != cause) cause = cause.getCause();
+  String message = cause.toString();
+  var log = Path.of(System.getProperty("user.home"), "venom-error.log");
+  try {
+   var trace = new StringWriter();
+   error.printStackTrace(new PrintWriter(trace));
+   Files.writeString(log, trace.toString());
+   message = "Details saved to " + log + "\n" + message;
+  } catch (java.io.IOException e) {
+   // The message on screen is still useful without the file.
+  }
+  status.setText("The launcher couldn't open");
+  detail.setText(message);
+  detail.setWrapText(true);
+  var close = new Button("Close");
+  close.setOnAction(e -> Platform.exit());
+  box.getChildren().remove(bar);
+  box.getChildren().add(close);
  }
 
  private void openLauncher(Stage stage, Image icon) {

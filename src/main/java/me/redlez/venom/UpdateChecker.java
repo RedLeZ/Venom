@@ -1,7 +1,6 @@
 package me.redlez.venom;
 
 import javafx.application.Platform;
-import javafx.scene.control.Button;
 import javafx.beans.property.*;
 import me.redlez.dragonruntime.internal.Json;
 import java.util.concurrent.*;
@@ -17,16 +16,19 @@ final class UpdateChecker {
   timer.scheduleWithFixedDelay(UpdateChecker::check, 6, 6, TimeUnit.HOURS);
  }
 
- static void check() {
+ /** Returns a short line saying what was found, for the splash screen. */
+ static String check() {
   try {
    Object release = Json.parse(ModpackService.http.getText("https://api.github.com/repos/" + REPO + "/releases/latest"));
    String tag = Json.string(Json.get(release, "tag_name"), "").replaceFirst("^[vV]", "");
    String url = Json.string(Json.get(release, "html_url"), "");
-   if (!newer(tag, VERSION) || !url.startsWith("https://github.com/")) return;
+   if (!newer(tag, VERSION) || !url.startsWith("https://github.com/")) return "You're up to date (" + VERSION + ")";
    page = url;
    Platform.runLater(() -> latest.set(tag));
+   return "Version " + tag + " is available";
   } catch (Exception e) {
-   // Offline or no release yet: try again next time.
+   // Offline, rate limited or no release yet: try again next time.
+   return "Couldn't check for updates, skipping";
   }
  }
 

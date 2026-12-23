@@ -67,7 +67,7 @@ jobs:
           Copy-Item "target\$jar" target\libs\
           jpackage --type app-image --name Venom --dest dist --icon venom.ico --app-version $env:VERSION `
             --input target\libs --main-jar $jar --main-class me.redlez.venom.Launcher `
-            --add-modules java.desktop,java.net.http,java.prefs,jdk.management,jdk.crypto.ec,jdk.unsupported
+            --add-modules java.desktop,java.net.http,java.prefs,jdk.management,jdk.crypto.ec,jdk.unsupported,java.scripting,java.logging
           if ($LASTEXITCODE) { throw 'jpackage failed' }
           Compress-Archive -Path dist\Venom -DestinationPath "Venom-$env:VERSION-windows.zip"
 

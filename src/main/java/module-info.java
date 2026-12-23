@@ -11,6 +11,7 @@ module me.redlez.venom {
  requires jsvg;
  requires com.twelvemonkeys.imageio.webp;
  requires jdk.management;
+ requires java.logging;
  uses me.redlez.dragonruntime.loader.LoaderProvider;
  opens me.redlez.venom to javafx.fxml;
  exports me.redlez.venom;
