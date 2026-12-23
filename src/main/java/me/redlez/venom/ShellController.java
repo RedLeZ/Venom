@@ -38,6 +38,7 @@ public class ShellController {
   open((Button) sidebar.getChildren().get(0));
  }
  @FXML void openUpdate() { UpdateChecker.openPage(); }
+ void goHome() { open((Button) sidebar.getChildren().get(0)); }
  @FXML void logout() { sidebar.setVisible(false); sidebar.setManaged(false); show("Login"); }
  @FXML void navigate(ActionEvent e) { open((Button) e.getSource()); }
  private void open(Button b) {

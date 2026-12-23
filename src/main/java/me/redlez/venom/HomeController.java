@@ -12,7 +12,10 @@ public class HomeController {
  @FXML private Label status;
  private java.util.List<me.redlez.dragonruntime.model.VersionInfo> all = java.util.List.of();
  @FXML void initialize() {
-  type.getItems().setAll("Release", "Snapshot", "Beta", "Alpha");
+  type.getItems().setAll("Release");
+  if (GameService.prefs.getBoolean("snapshots", false)) type.getItems().add("Snapshot");
+  if (GameService.prefs.getBoolean("beta", false)) type.getItems().add("Beta");
+  if (GameService.prefs.getBoolean("alpha", false)) type.getItems().add("Alpha");
   type.valueProperty().addListener((o, x, t) -> showVersions());
   status.textProperty().bind(GameService.status);
   playButton.disableProperty().bind(GameService.busy);
@@ -31,7 +34,7 @@ public class HomeController {
  }
  private void showVersions() {
   String wanted = switch (type.getValue()) { case "Snapshot" -> "snapshot"; case "Beta" -> "old_beta"; case "Alpha" -> "old_alpha"; default -> "release"; };
-  version.getItems().setAll(all.stream().filter(v -> v.type().equals(wanted)).map(v -> v.id())
+  version.getItems().setAll(all.stream().filter(v -> v.type().equals(wanted)).map(v -> v.id()).filter(id -> GameService.prefs.getBoolean("oldReleases", true) || !wanted.equals("release") || !id.matches("1\\.[0-6](\\..*)?|1\\.7(\\.[0-9])?"))
     .filter(id -> id.matches("[A-Za-z0-9._-]+")).toList());
   version.getSelectionModel().selectFirst();
  }

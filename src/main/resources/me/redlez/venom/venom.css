@@ -31,3 +31,8 @@
 .text-input, .text-input:focused { -fx-prompt-text-fill: white; }
 .tab-body { -fx-padding: 12 0 0 0; }
 .mod-row { -fx-padding: 10; -fx-background-color: #2c2d32; -fx-background-radius: 6; }
+.settings-back { -fx-padding: 24; -fx-background-color: radial-gradient(center 50% 100%, radius 90%, #3a1d22, #1e1f22); }
+.panel { -fx-padding: 12; -fx-background-color: rgba(52,53,59,0.55); -fx-border-color: rgba(255,255,255,0.08); }
+.panel .scroll-pane, .panel .scroll-pane > .viewport { -fx-background-color: transparent; }
+.form { -fx-padding: 18 8; }
+.home { -fx-font-size: 20px; -fx-min-width: 48; }

@@ -60,7 +60,13 @@ final class GameService {
  }
 
  static void play(String version, String loader, Runnable started) {
-  play(version, loader, loader.equals("Forge") ? "recommended" : null, gameDir(), started);
+  play(version, loader, loader.equals("Forge") ? "recommended" : null, instanceFor(version), started);
+ }
+
+ private static Path instanceFor(String version) {
+  if (version == null || !prefs.getBoolean("separate", false)) return gameDir();
+  String[] p = version.split("\\.");
+  return gameDir().resolve("home").resolve(p.length > 1 ? p[0] + "." + p[1] : version);
  }
 
  static void play(String version, String loader, String loaderVersion, Path instance, Runnable started) {
@@ -69,7 +75,7 @@ final class GameService {
   if (!verified()) { status.set("This account isn't verified yet, so it can't play."); return; }
   Path dir = gameDir();
   String name = username, java = prefs.get("java", ""), args = prefs.get("jvm", "").trim();
-  int ram = prefs.getInt("ram", 4), width = prefs.getInt("width", 0), height = prefs.getInt("height", 0);
+  int ram = Memory.chosen(), width = prefs.getInt("width", 0), height = prefs.getInt("height", 0);
   total = 0; progress.set(-1); me.redlez.dragonruntime.internal.JavaRuntime.consent = JavaPrompt::ask;
   me.redlez.dragonruntime.internal.JavaRuntime.outcome = JavaPrompt::finished;
   busy.set(true); status.set("Preparing Minecraft " + version);
@@ -86,8 +92,9 @@ final class GameService {
      runtime.install(InstallRequest.vanilla(version));
      id = FabricInstaller.install(loader.equals("Quilt"), version, loaderVersion, dir, LISTENER);
     }
-    var request = LaunchRequest.builder(id, MinecraftSession.offline(name)).memory(512, ram * 1024).gameDirectory(instance);
+    var request = LaunchRequest.builder(id, MinecraftSession.offline(name)).memory(512, ram).gameDirectory(instance);
     if (!java.isBlank()) request.javaExecutable(Path.of(java));
+    if (prefs.getBoolean("fullscreen", false)) request.addGameArgument("--fullscreen");
     if (width > 0 && height > 0) request.resolution(width, height);
     if (!args.isEmpty()) for (String a : args.split("\\s+")) request.addJvmArgument(a);
     GameProcess game = runtime.launch(request.build());
