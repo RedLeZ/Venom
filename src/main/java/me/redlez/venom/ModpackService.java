@@ -12,7 +12,7 @@ import java.util.zip.*;
 
 final class ModpackService {
  static final HttpFiles http = new HttpFiles(HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NORMAL).build(), GameService.LISTENER);
- private static final Set<String> HOSTS = Set.of("cdn.modrinth.com", "github.com", "raw.githubusercontent.com", "gitlab.com");
+ static final Set<String> HOSTS = Set.of("cdn.modrinth.com", "github.com", "raw.githubusercontent.com", "gitlab.com");
 
  static Object get(String path) throws Exception { return Json.parse(http.getText("https://api.modrinth.com/v2/" + path)); }
  static String enc(String s) { return URLEncoder.encode(s, StandardCharsets.UTF_8); }
@@ -65,7 +65,7 @@ final class ModpackService {
   t.setDaemon(true); t.start();
  }
 
- private static Path safe(Path dir, String relative) throws IOException {
+ static Path safe(Path dir, String relative) throws IOException {
   Path target = dir.resolve(relative).normalize();
   if (!target.startsWith(dir) || target.equals(dir)) throw new IOException("Unsafe path in modpack: " + relative);
   return target;

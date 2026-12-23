@@ -19,19 +19,9 @@
       <artifactId>javafx-controls</artifactId>
       <version>21.0.6</version>
     </dependency>
-        <dependency>
-      <groupId>org.openjfx</groupId>
-      <artifactId>javafx-web</artifactId>
-      <version>21.0.6</version>
-    </dependency>
     <dependency>
       <groupId>org.openjfx</groupId>
       <artifactId>javafx-fxml</artifactId>
-      <version>21.0.6</version>
-    </dependency>
-<dependency>
-      <groupId>org.openjfx</groupId>
-      <artifactId>javafx-web</artifactId>
       <version>21.0.6</version>
     </dependency>
       <dependency>

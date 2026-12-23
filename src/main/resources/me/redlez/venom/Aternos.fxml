@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<?import javafx.scene.control.*?>
-<?import javafx.scene.layout.*?>
-<VBox xmlns:fx="http://javafx.com/fxml/1" fx:controller="me.redlez.venom.AternosController" spacing="8" styleClass="page">
- <HBox spacing="8"><Button text="Back" onAction="#back"/><Button text="Reload" onAction="#reload"/><Button text="Open in Edge" onAction="#external"/></HBox>
- <StackPane fx:id="holder" VBox.vgrow="ALWAYS"/>
-</VBox>

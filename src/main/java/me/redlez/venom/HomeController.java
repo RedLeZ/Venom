@@ -35,7 +35,20 @@ public class HomeController {
     .filter(id -> id.matches("[A-Za-z0-9._-]+")).toList());
   version.getSelectionModel().selectFirst();
  }
- @FXML void openAternos() { AternosController.openExternal(); }
+ @FXML void openAternos() {
+  String url = "https://aternos.org/servers/";
+  // A real Edge window without tabs or address bar. The launcher never sees the login.
+  for (String root : new String[]{System.getenv("ProgramFiles(x86)"), System.getenv("ProgramFiles")}) {
+   if (root == null) continue;
+   var edge = java.nio.file.Path.of(root, "Microsoft", "Edge", "Application", "msedge.exe");
+   if (java.nio.file.Files.exists(edge)) { start(edge.toString(), "--app=" + url); return; }
+  }
+  start("rundll32", "url.dll,FileProtocolHandler", url);
+ }
+ private void start(String... command) {
+  try { new ProcessBuilder(command).start(); }
+  catch (java.io.IOException e) { GameService.status.set("Couldn't open the browser: " + e.getMessage()); }
+ }
  @FXML void play() {
   var window = (javafx.stage.Stage) playButton.getScene().getWindow();
   GameService.play(version.getValue(), loader.getValue(), () -> { if (GameService.prefs.getBoolean("minimize", false)) window.setIconified(true); });

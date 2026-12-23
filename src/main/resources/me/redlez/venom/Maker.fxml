@@ -1,7 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<?import javafx.geometry.Insets?>
-<VBox xmlns:fx="http://javafx.com/fxml/1" fx:controller="me.redlez.venom.MakerController" spacing="16" styleClass="page">
-<Label text="Pack maker" styleClass="title" wrapText="true"/><Label fx:id="stepName" styleClass="heading"/><ProgressBar fx:id="progress" maxWidth="Infinity"/><StackPane fx:id="steps" VBox.vgrow="ALWAYS"><VBox spacing="12" ><TextField promptText="Pack name" /><TextField promptText="Description" /><HBox spacing="10" alignment="CENTER_LEFT" ><ComboBox fx:id="version"/><ComboBox fx:id="loader"/></HBox></VBox><VBox spacing="12" ><TextField promptText="Search mods to add" onAction="#searchMods"/><ListView VBox.vgrow="ALWAYS"/><CheckBox text="Add required dependencies automatically" selected="true"/></VBox><VBox spacing="12" ><Button text="Add resource packs" onAction="#addResources" styleClass=""/><Button text="Add shaders" onAction="#addShaders" styleClass=""/><Button text="Add configs" onAction="#addConfigs" styleClass=""/></VBox><VBox spacing="12" ><Label text="Conflicts and available updates appear here." styleClass="muted" wrapText="true"/><HBox spacing="10" alignment="CENTER_LEFT" ><Button text="Check conflicts" onAction="#check" styleClass=""/><Button text="Update all mods" onAction="#updateAll" styleClass=""/></HBox></VBox><VBox spacing="12" ><Label text="Save your pack in the Venom format (.venompack)." styleClass="muted" wrapText="true"/><HBox spacing="10" alignment="CENTER_LEFT" ><Button text="Export pack" onAction="#export" styleClass="primary"/><Button text="Import pack" onAction="#importPack" styleClass=""/></HBox></VBox></StackPane><HBox spacing="10" alignment="CENTER_LEFT" ><Button text="Back" onAction="#previous" styleClass=""/><Button text="Next" onAction="#next" styleClass="primary"/></HBox>
+<VBox xmlns:fx="http://javafx.com/fxml/1" fx:controller="me.redlez.venom.MakerController" spacing="14" styleClass="page">
+<Label fx:id="stepName" styleClass="title"/>
+<StackPane fx:id="steps" VBox.vgrow="ALWAYS">
+<VBox spacing="10"><TextField fx:id="name" promptText="Pack name"/><TextField fx:id="description" promptText="Description"/><HBox spacing="10"><ComboBox fx:id="version"/><ComboBox fx:id="loader"/></HBox></VBox>
+<VBox spacing="10"><TextField fx:id="query" promptText="Search mods and press Enter" onAction="#searchMods"/><ListView fx:id="results"/><HBox spacing="10"><Button text="Add" onAction="#add" styleClass="primary"/><CheckBox fx:id="auto" text="Add required dependencies" selected="true"/></HBox><ListView fx:id="chosen"/><Button text="Remove selected" onAction="#remove"/></VBox>
+<VBox spacing="10"><HBox spacing="10"><Button text="Add resource packs" onAction="#addResources"/><Button text="Add shaders" onAction="#addShaders"/><Button text="Add configs" onAction="#addConfigs"/><Button text="Remove selected" onAction="#removeExtra"/></HBox><ListView fx:id="files"/></VBox>
+<VBox spacing="10"><HBox spacing="10"><Button text="Check conflicts" onAction="#check"/><Button text="Update all mods" onAction="#updateAll"/></HBox><ListView fx:id="problems"/></VBox>
+<VBox spacing="10"><Button text="Export .venompack" onAction="#export" styleClass="primary"/><Button text="Import .venompack" onAction="#importPack"/><Button text="Save and play" onAction="#play" styleClass="primary"/></VBox>
+</StackPane>
+<HBox spacing="10"><Button text="Back" onAction="#previous"/><Button text="Next" onAction="#next" styleClass="primary"/></HBox>
 </VBox>
