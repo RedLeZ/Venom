@@ -11,7 +11,6 @@ public class HomeController {
  @FXML private Button playButton;
  @FXML private Label status;
  private java.util.List<me.redlez.dragonruntime.model.VersionInfo> all = java.util.List.of();
- @FXML private ListView<String> servers;
  @FXML void initialize() {
   type.getItems().setAll("Release", "Snapshot", "Beta", "Alpha");
   type.valueProperty().addListener((o, x, t) -> showVersions());
@@ -29,13 +28,26 @@ public class HomeController {
   type.getSelectionModel().selectFirst();
   loader.getItems().setAll("Vanilla", "Fabric", "Forge", "NeoForge", "Quilt");
   loader.getSelectionModel().selectFirst();
-  servers.getItems().setAll("Sample SMP  |  online  |  1.21.1", "Sample Skyblock  |  offline  |  1.20.1");
  }
  private void showVersions() {
   String wanted = switch (type.getValue()) { case "Snapshot" -> "snapshot"; case "Beta" -> "old_beta"; case "Alpha" -> "old_alpha"; default -> "release"; };
   version.getItems().setAll(all.stream().filter(v -> v.type().equals(wanted)).map(v -> v.id())
     .filter(id -> id.matches("[A-Za-z0-9._-]+")).toList());
   version.getSelectionModel().selectFirst();
+ }
+ @FXML void openAternos() {
+  String url = "https://aternos.org/servers/";
+  // A real Edge window without tabs or address bar. The launcher never sees the login.
+  for (String root : new String[]{System.getenv("ProgramFiles(x86)"), System.getenv("ProgramFiles")}) {
+   if (root == null) continue;
+   var edge = java.nio.file.Path.of(root, "Microsoft", "Edge", "Application", "msedge.exe");
+   if (java.nio.file.Files.exists(edge)) { start(edge.toString(), "--app=" + url); return; }
+  }
+  start("rundll32", "url.dll,FileProtocolHandler", url);
+ }
+ private void start(String... command) {
+  try { new ProcessBuilder(command).start(); }
+  catch (java.io.IOException e) { GameService.status.set("Couldn't open the browser: " + e.getMessage()); }
  }
  @FXML void play() {
   var window = (javafx.stage.Stage) playButton.getScene().getWindow();
