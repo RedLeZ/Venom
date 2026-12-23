@@ -17,3 +17,7 @@ Friends and Discord status are not connected. Saved controller settings are not 
 ## History
 
 See `git log`. The commits were reconstructed from the saved version of each development step.
+
+## Releases
+
+Every push to `main` builds the Windows app and publishes a release with the next patch number (1.0.0, then 1.0.1). To choose a version, open Actions > Release > Run workflow and enter it.
