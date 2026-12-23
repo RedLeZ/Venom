@@ -21,7 +21,7 @@ public class ShellController {
  @FXML void initialize() { instance = this; logout(); }
 
  void signedIn(String name) {
-  user.setText(name);
+  user.setText(name); GameService.username = name;
   sidebar.setVisible(true); sidebar.setManaged(true);
   open((Button) sidebar.getChildren().get(0));
  }

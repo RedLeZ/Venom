@@ -1,0 +1,84 @@
+package me.redlez.venom;
+
+import javafx.application.Platform;
+import javafx.beans.property.*;
+import me.redlez.dragonruntime.*;
+import me.redlez.dragonruntime.model.*;
+import java.nio.file.*;
+import java.util.prefs.Preferences;
+
+final class GameService {
+ static String username;
+ static final StringProperty status = new SimpleStringProperty(""), log = new SimpleStringProperty("");
+ static final BooleanProperty busy = new SimpleBooleanProperty();
+ static final Preferences prefs = Preferences.userNodeForPackage(GameService.class);
+ private static volatile long lastProgress;
+
+ static Path gameDir() {
+  String dir = prefs.get("gameDir", "");
+  return dir.isBlank() ? MinecraftRuntime.defaultGameDirectory().resolveSibling(".venom") : Path.of(dir);
+ }
+
+ // TODO: ask your website whether this player signed in with a Minecraft account that owns the game.
+ private static boolean verified() { return "1".equals(System.getenv("VENOM_DEV_OFFLINE")); }
+
+ private static final RuntimeListener LISTENER = new RuntimeListener() {
+  @Override public void onLog(String m) { append(m); }
+  @Override public void onGameOutput(String line) { append(line); }
+  @Override public void onProgress(String task, long done, long total) {
+   long now = System.currentTimeMillis();
+   if (now - lastProgress < 100) return;
+   lastProgress = now;
+   Platform.runLater(() -> status.set("Downloading " + task));
+  }
+ };
+
+ private static final StringBuilder pending = new StringBuilder();
+ private static void append(String line) {
+  synchronized (pending) {
+   boolean schedule = pending.length() == 0;
+   pending.append(line).append('\n');
+   if (schedule) Platform.runLater(() -> {
+    String text;
+    synchronized (pending) { text = log.get() + pending; pending.setLength(0); }
+    log.set(text.substring(Math.max(0, text.length() - 20000)));
+   });
+  }
+ }
+
+ static void play(String version, String loader, Runnable started) {
+  if (version == null) { status.set("Pick a version first."); return; }
+  if (!loader.equals("Vanilla") && !loader.equals("Forge")) { status.set(loader + " isn't supported yet."); return; }
+  if (!verified()) { status.set("This account isn't verified yet, so it can't play."); return; }
+  Path dir = gameDir();
+  String name = username, java = prefs.get("java", ""), args = prefs.get("jvm", "").trim();
+  int ram = prefs.getInt("ram", 4), width = prefs.getInt("width", 0), height = prefs.getInt("height", 0);
+  busy.set(true); status.set("Preparing Minecraft " + version);
+  Thread worker = new Thread(() -> {
+   try (MinecraftRuntime runtime = MinecraftRuntime.builder().gameDirectory(dir).listener(LISTENER).build()) {
+    String id = version;
+    if (loader.equals("Forge")) {
+     // The Forge installer refuses to run without this file.
+     Files.createDirectories(dir);
+     Path profiles = dir.resolve("launcher_profiles.json");
+     if (!Files.exists(profiles)) Files.writeString(profiles, "{\"profiles\":{}}");
+     id = runtime.install(InstallRequest.builder(version).loader(InstallRequest.Loader.FORGE)
+       .loaderVersion("recommended").build()).installedVersionId();
+    }
+    var request = LaunchRequest.builder(id, MinecraftSession.offline(name)).memory(512, ram * 1024).gameDirectory(dir);
+    if (!java.isBlank()) request.javaExecutable(Path.of(java));
+    if (width > 0 && height > 0) request.resolution(width, height);
+    if (!args.isEmpty()) for (String a : args.split("\\s+")) request.addJvmArgument(a);
+    GameProcess game = runtime.launch(request.build());
+    Platform.runLater(() -> { status.set("Minecraft is running"); started.run(); });
+    int code = game.waitFor();
+    Platform.runLater(() -> status.set(code == 0 ? "Minecraft closed" : "Minecraft crashed (code " + code + "). See the log in Settings."));
+   } catch (Exception e) {
+    append(e.toString());
+    Platform.runLater(() -> status.set("Couldn't start: " + e.getMessage()));
+   } finally { Platform.runLater(() -> busy.set(false)); }
+  }, "venom-game");
+  worker.setDaemon(true);
+  worker.start();
+ }
+}
