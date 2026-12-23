@@ -78,7 +78,7 @@ public class SettingsController {
   saved.setText("Settings saved");
  }
  @FXML void reset() {
-  try { GameService.prefs.clear(); show(); saved.setText("Settings reset"); }
+  try { GameService.prefs.clear(); GameService.prefs.put("username", GameService.username); show(); saved.setText("Settings reset"); }
   catch (BackingStoreException e) { saved.setText("Couldn't reset: " + e.getMessage()); }
  }
  @FXML void home() { ShellController.instance.goHome(); }

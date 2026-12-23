@@ -15,10 +15,11 @@ final class UpdateChecker {
  static void start() {
   if (REPO.equals("OWNER/REPO")) return;
   var timer = Executors.newSingleThreadScheduledExecutor(r -> { Thread t = new Thread(r, "venom-updates"); t.setDaemon(true); return t; });
-  timer.scheduleWithFixedDelay(UpdateChecker::check, 0, 6, TimeUnit.HOURS);
+  timer.scheduleWithFixedDelay(UpdateChecker::check, 6, 6, TimeUnit.HOURS);
  }
 
- private static void check() {
+ static void check() {
+  if (REPO.equals("OWNER/REPO")) return;
   try {
    Object release = Json.parse(ModpackService.http.getText("https://api.github.com/repos/" + REPO + "/releases/latest"));
    String tag = Json.string(Json.get(release, "tag_name"), "").replaceFirst("^[vV]", "");

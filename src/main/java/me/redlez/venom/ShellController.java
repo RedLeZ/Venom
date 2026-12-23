@@ -13,6 +13,8 @@ import javafx.geometry.Rectangle2D;
 public class ShellController {
  static ShellController instance;
  @FXML private HBox sidebar;
+ @FXML private Region spacer;
+ @FXML private Button maximizeButton;
  @FXML private Button update;
  @FXML private Label status;
  @FXML private ProgressBar bar;
@@ -26,20 +28,45 @@ public class ShellController {
    update.setText("Update " + v);
    update.setVisible(true); update.setManaged(true);
   });
+  if (!UpdateChecker.latest.get().isEmpty()) {
+   update.setText("Update " + UpdateChecker.latest.get());
+   update.setVisible(true); update.setManaged(true);
+  }
   UpdateChecker.start();
   status.textProperty().bind(GameService.status);
   bar.progressProperty().bind(GameService.progress);
   bar.visibleProperty().bind(GameService.busy);
-  logout(); }
+  showLogin(); }
 
  void signedIn(String name) {
   user.setText(name); GameService.username = name;
-  sidebar.setVisible(true); sidebar.setManaged(true);
+  GameService.prefs.put("username", name);
+  loggedIn(true);
+  resize(1100, 700, 900, 600);
   open((Button) sidebar.getChildren().get(0));
  }
  @FXML void openUpdate() { UpdateChecker.openPage(); }
  void goHome() { open((Button) sidebar.getChildren().get(0)); }
- @FXML void logout() { sidebar.setVisible(false); sidebar.setManaged(false); show("Login"); }
+ @FXML void logout() {
+  GameService.prefs.remove("username");
+  showLogin();
+  resize(420, 460, 420, 460);
+ }
+ private void showLogin() { loggedIn(false); show("Login"); }
+ private void loggedIn(boolean in) {
+  sidebar.setVisible(in); sidebar.setManaged(in);
+  spacer.setVisible(!in); spacer.setManaged(!in);
+  maximizeButton.setVisible(in); maximizeButton.setManaged(in);
+ }
+ private void resize(double width, double height, double minWidth, double minHeight) {
+  if (content.getScene() == null || content.getScene().getWindow() == null) return;
+  Stage s = stage();
+  restore = null;
+  s.setResizable(width > 500);
+  s.setMinWidth(minWidth); s.setMinHeight(minHeight);
+  s.setWidth(width); s.setHeight(height);
+  s.centerOnScreen();
+ }
  @FXML void navigate(ActionEvent e) { open((Button) e.getSource()); }
  private void open(Button b) {
   sidebar.getChildren().forEach(n -> n.getStyleClass().remove("active"));

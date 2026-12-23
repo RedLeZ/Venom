@@ -13,6 +13,7 @@ final class WindowResizer {
  static void attach(Stage s) {
   Scene sc = s.getScene();
   sc.addEventFilter(MouseEvent.MOUSE_MOVED, e -> {
+   if (!s.isResizable()) { left = right = top = bottom = false; sc.setCursor(Cursor.DEFAULT); return; }
    left = e.getSceneX() < 6; right = e.getSceneX() > sc.getWidth() - 6;
    top = e.getSceneY() < 6; bottom = e.getSceneY() > sc.getHeight() - 6;
    String dir = (top ? "N" : bottom ? "S" : "") + (left ? "W" : right ? "E" : "");
