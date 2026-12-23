@@ -103,11 +103,18 @@ public final class Launcher {
         }
         return merged;
     }
+    // Venom patch: a loader's library replaces the base game's copy of the same artifact, whatever its version.
     private List<Object> mergeLibraries(List<Object> parent,List<Object> child){
-        LinkedHashMap<String,Object> byName=new LinkedHashMap<>();int index=0;
-        for(Object lib:parent){String name=Json.string(Json.get(lib,"name"),"#parent-"+(index++));byName.put(name,lib);}
-        index=0;for(Object lib:child){String name=Json.string(Json.get(lib,"name"),"#child-"+(index++));byName.put(name,lib);}
-        return new ArrayList<>(byName.values());
+        Set<String> replaced=new HashSet<>();for(Object lib:child)replaced.add(artifactKey(lib));
+        List<Object> merged=new ArrayList<>();
+        for(Object lib:parent){String key=artifactKey(lib);if(key.isEmpty()||!replaced.contains(key))merged.add(lib);}
+        merged.addAll(child);return merged;
+    }
+    /** group:artifact plus classifier, so native jars stay separate from the main jar. */
+    private static String artifactKey(Object lib){
+        String[] p=Json.string(Json.get(lib,"name"),"").split(":");
+        if(p.length<3)return "";
+        return p[0]+":"+p[1]+(p.length>3?":"+p[3]:"");
     }
     private Map<String,Object> mergeArguments(Map<String,Object> parent,Map<String,Object> child){
         Map<String,Object> merged=new LinkedHashMap<>(parent);
