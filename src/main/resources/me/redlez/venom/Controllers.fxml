@@ -1,7 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.canvas.Canvas?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<?import javafx.geometry.Insets?>
-<VBox xmlns:fx="http://javafx.com/fxml/1" fx:controller="me.redlez.venom.ControllersController" spacing="16" styleClass="page">
-<Label text="Controllers" styleClass="title" wrapText="true"/><Label text="Pick your gamepad and a support mod to add to your pack." styleClass="muted" wrapText="true"/><ComboBox fx:id="pad"/><ComboBox fx:id="mod"/><CheckBox text="Enable controller support" selected="true"/><Button text="Add mod to pack" onAction="#addMod" styleClass="primary"/>
-</VBox>
+<ScrollPane xmlns:fx="http://javafx.com/fxml/1" fx:controller="me.redlez.venom.ControllersController" fitToWidth="true">
+<VBox alignment="TOP_CENTER" styleClass="page">
+<VBox spacing="14" alignment="TOP_CENTER" maxWidth="640">
+<Label text="Controllers" styleClass="title"/><Label fx:id="info" styleClass="muted"/>
+<ComboBox fx:id="layout" onAction="#draw"/>
+<Canvas fx:id="canvas" width="560" height="320" onMouseClicked="#pick"/>
+<HBox spacing="10" alignment="CENTER"><Label fx:id="selectedLabel" text="Click a button to remap it"/><ComboBox fx:id="action" onAction="#assign"/></HBox>
+<HBox spacing="10" alignment="CENTER"><Label text="Left stick deadzone" minWidth="140"/><Slider fx:id="leftZone" min="0" max="0.5" HBox.hgrow="ALWAYS"/><Label fx:id="leftZoneValue" minWidth="50"/></HBox><HBox spacing="10" alignment="CENTER"><Label text="Right stick deadzone" minWidth="140"/><Slider fx:id="rightZone" min="0" max="0.5" HBox.hgrow="ALWAYS"/><Label fx:id="rightZoneValue" minWidth="50"/></HBox><HBox spacing="10" alignment="CENTER"><Label text="Look sensitivity" minWidth="140"/><Slider fx:id="sensitivity" min="0.2" max="2" HBox.hgrow="ALWAYS"/><Label fx:id="sensitivityValue" minWidth="50"/></HBox>
+<CheckBox fx:id="invertY" text="Invert look up and down"/>
+<HBox spacing="10" alignment="CENTER"><Button text="Save config" onAction="#save" styleClass="primary"/><Button text="Reset" onAction="#reset"/></HBox>
+<HBox spacing="10" alignment="CENTER"><ComboBox fx:id="mod"/><Button text="Add mod to pack maker" onAction="#addMod"/></HBox>
+</VBox></VBox>
+</ScrollPane>
