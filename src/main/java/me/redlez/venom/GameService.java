@@ -22,7 +22,7 @@ final class GameService {
  // TODO: ask your website whether this player signed in with a Minecraft account that owns the game.
  private static boolean verified() { return "1".equals(System.getenv("VENOM_DEV_OFFLINE")); }
 
- private static final RuntimeListener LISTENER = new RuntimeListener() {
+ static final RuntimeListener LISTENER = new RuntimeListener() {
   @Override public void onLog(String m) { append(m); }
   @Override public void onGameOutput(String line) { append(line); }
   @Override public void onProgress(String task, long done, long total) {
@@ -47,8 +47,12 @@ final class GameService {
  }
 
  static void play(String version, String loader, Runnable started) {
+  play(version, loader, loader.equals("Forge") ? "recommended" : null, gameDir(), started);
+ }
+
+ static void play(String version, String loader, String loaderVersion, Path instance, Runnable started) {
   if (version == null) { status.set("Pick a version first."); return; }
-  if (!loader.equals("Vanilla") && !loader.equals("Forge")) { status.set(loader + " isn't supported yet."); return; }
+  if (loader.equals("NeoForge")) { status.set("NeoForge isn't supported yet."); return; }
   if (!verified()) { status.set("This account isn't verified yet, so it can't play."); return; }
   Path dir = gameDir();
   String name = username, java = prefs.get("java", ""), args = prefs.get("jvm", "").trim();
@@ -58,14 +62,16 @@ final class GameService {
    try (MinecraftRuntime runtime = MinecraftRuntime.builder().gameDirectory(dir).listener(LISTENER).build()) {
     String id = version;
     if (loader.equals("Forge")) {
-     // The Forge installer refuses to run without this file.
      Files.createDirectories(dir);
      Path profiles = dir.resolve("launcher_profiles.json");
      if (!Files.exists(profiles)) Files.writeString(profiles, "{\"profiles\":{}}");
      id = runtime.install(InstallRequest.builder(version).loader(InstallRequest.Loader.FORGE)
-       .loaderVersion("recommended").build()).installedVersionId();
+       .loaderVersion(loaderVersion).build()).installedVersionId();
+    } else if (!loader.equals("Vanilla")) {
+     runtime.install(InstallRequest.vanilla(version));
+     id = FabricInstaller.install(loader.equals("Quilt"), version, loaderVersion, dir, LISTENER);
     }
-    var request = LaunchRequest.builder(id, MinecraftSession.offline(name)).memory(512, ram * 1024).gameDirectory(dir);
+    var request = LaunchRequest.builder(id, MinecraftSession.offline(name)).memory(512, ram * 1024).gameDirectory(instance);
     if (!java.isBlank()) request.javaExecutable(Path.of(java));
     if (width > 0 && height > 0) request.resolution(width, height);
     if (!args.isEmpty()) for (String a : args.split("\\s+")) request.addJvmArgument(a);
