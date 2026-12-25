@@ -1,7 +1,23 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<?import javafx.geometry.Insets?>
 <BorderPane xmlns:fx="http://javafx.com/fxml/1" fx:controller="me.redlez.venom.ui.ShellController" styleClass="shell">
-<top><HBox spacing="10" alignment="CENTER_LEFT" styleClass="titlebar" onMousePressed="#press" onMouseDragged="#drag"><Label text="VENOM" styleClass="brand"/><HBox fx:id="sidebar" spacing="2" alignment="CENTER_LEFT" HBox.hgrow="ALWAYS"><Button text="Home" userData="Home" onAction="#navigate" styleClass="nav"/><Button text="Modpacks" userData="Modpacks" onAction="#navigate" styleClass="nav"/><Button text="Pack maker" userData="Maker" onAction="#navigate" styleClass="nav"/><Button text="Controllers" userData="Controllers" onAction="#navigate" styleClass="nav"/><Button text="Friends" userData="Friends" onAction="#navigate" styleClass="nav"/><Button text="Settings" userData="Settings" onAction="#navigate" styleClass="nav"/><Region HBox.hgrow="ALWAYS"/><Button fx:id="update" onAction="#openUpdate" styleClass="primary" visible="false" managed="false"/><Label fx:id="user" styleClass="chip"/><Button text="Logout" onAction="#logout" styleClass="win"/></HBox><Region fx:id="spacer" HBox.hgrow="ALWAYS"/><Button text="—" onAction="#minimize" styleClass="win"/><Button fx:id="maximizeButton" text="□" onAction="#maximize" styleClass="win"/><Button text="✕" onAction="#close" styleClass="win"/></HBox></top><bottom><HBox fx:id="footer" spacing="12" alignment="CENTER_LEFT" styleClass="footer"><Label fx:id="status" styleClass="muted"/><ProgressBar fx:id="bar" maxWidth="Infinity" HBox.hgrow="ALWAYS"/></HBox></bottom><center><StackPane fx:id="content"/></center>
+<top><HBox alignment="CENTER_LEFT" styleClass="titlebar" onMousePressed="#press" onMouseDragged="#drag">
+ <Label text="VENOM" styleClass="brand"/>
+ <Region HBox.hgrow="ALWAYS"/><Region fx:id="spacer"/>
+ <Button focusTraversable="false" text="—" onAction="#minimize" styleClass="win"/><Button focusTraversable="false" fx:id="maximizeButton" text="□" onAction="#maximize" styleClass="win"/><Button focusTraversable="false" text="✕" onAction="#close" styleClass="win,win-close"/>
+</HBox></top>
+<left><VBox fx:id="sidebar" spacing="4" styleClass="sidebar">
+  <Button text="Play" userData="Home" onAction="#navigate" styleClass="nav" maxWidth="Infinity"><graphic><Region styleClass="ico,ico-play"/></graphic></Button>
+  <Button text="Modpacks" userData="Modpacks" onAction="#navigate" styleClass="nav,nav-mods" maxWidth="Infinity"><graphic><Region styleClass="ico,ico-packs"/></graphic></Button>
+  <Button text="Create a pack" userData="Maker" onAction="#navigate" styleClass="nav,nav-mods" maxWidth="Infinity"><graphic><Region styleClass="ico,ico-make"/></graphic></Button>
+  <Button text="Controller" userData="Controllers" onAction="#navigate" styleClass="nav" maxWidth="Infinity"><graphic><Region styleClass="ico,ico-pad"/></graphic></Button>
+  <Button text="Friends" userData="Friends" onAction="#navigate" styleClass="nav" maxWidth="Infinity"><graphic><Region styleClass="ico,ico-friends"/></graphic></Button>
+  <Button text="Settings" userData="Settings" onAction="#navigate" styleClass="nav" maxWidth="Infinity"><graphic><Region styleClass="ico,ico-settings"/></graphic></Button>
+  <Region VBox.vgrow="ALWAYS"/>
+  <Button fx:id="update" onAction="#openUpdate" styleClass="primary" maxWidth="Infinity" visible="false" managed="false"/>
+  <VBox spacing="2" styleClass="account"><Label text="Signed in as" styleClass="muted"/><Label fx:id="user" styleClass="player"/><Button text="Log out" onAction="#logout" styleClass="link"/></VBox>
+</VBox></left>
+<center><StackPane fx:id="content"/></center>
+<bottom><HBox fx:id="footer" spacing="14" alignment="CENTER_LEFT" styleClass="footer"><Label fx:id="status"/><ProgressBar fx:id="bar" maxWidth="Infinity" HBox.hgrow="ALWAYS"/></HBox></bottom>
 </BorderPane>

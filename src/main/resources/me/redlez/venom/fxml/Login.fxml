@@ -1,7 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
+
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<?import javafx.geometry.Insets?>
-<VBox xmlns:fx="http://javafx.com/fxml/1" fx:controller="me.redlez.venom.ui.LoginController" alignment="CENTER">
-<VBox spacing="12" styleClass="card" maxWidth="360" maxHeight="-Infinity"><Label text="Sign in to Venom" styleClass="title" wrapText="true"/><Label text="Already signed in on our site with your Minecraft account? Enter your player name." styleClass="muted" wrapText="true"/><TextField promptText="Player name" fx:id="name"/><Button text="Continue" onAction="#custom" styleClass="primary"/><Button text="Play offline" onAction="#offline" styleClass=""/><Label fx:id="error" text="" styleClass="error" wrapText="true"/></VBox>
+
+<VBox styleClass="login" xmlns:fx="http://javafx.com/fxml/1" xmlns="http://javafx.com/javafx/17.0.12" fx:controller="me.redlez.venom.ui.LoginController">
+<VBox spacing="4" styleClass="login-top"><Label styleClass="display" text="Sign in" /><Label styleClass="summary" text="Pick up your game where you left it." /></VBox>
+<VBox spacing="10" styleClass="login-form">
+ <Label styleClass="field-label" text="Minecraft player name" />
+ <TextField fx:id="name" onAction="#custom" promptText="3 to 16 characters" />
+ <Button maxWidth="Infinity" onAction="#custom" styleClass="primary" text="Continue" />
+ <Label fx:id="error" styleClass="error" wrapText="true" />
+</VBox>
 </VBox>

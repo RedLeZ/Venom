@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<StackPane xmlns:fx="http://javafx.com/fxml/1" fx:controller="me.redlez.venom.ui.MakerController" styleClass="page">
-<VBox fx:id="start" spacing="16" alignment="CENTER"><Label text="Pack maker" styleClass="title"/><Label text="Start fresh, or open a pack and change it."/><Button text="Create a new pack" onAction="#create" styleClass="play"/><Button text="Import a pack (.venompack or .mrpack)" onAction="#importPack" styleClass=""/></VBox>
+<StackPane xmlns:fx="http://javafx.com/fxml/1" fx:controller="me.redlez.venom.ui.MakerController" styleClass="page,mods">
+<VBox fx:id="start" spacing="16" alignment="CENTER"><Label text="Create a pack" styleClass="display"/><Label text="Choose your own mods, or open a pack and change it." styleClass="muted"/><Button text="Create a new pack" onAction="#create" styleClass="primary,large"/><Button text="Import a pack (.venompack or .mrpack)" onAction="#importPack" styleClass="large"/></VBox>
 <VBox fx:id="editor" spacing="10">
-<HBox spacing="10"><Button text="Start over" onAction="#startOver" styleClass=""/><TextField fx:id="name" promptText="Pack name" HBox.hgrow="ALWAYS"/><ComboBox fx:id="version"/><CheckBox fx:id="snapshots" text="Snapshots" onAction="#showVersions"/><ComboBox fx:id="loader"/></HBox>
+<HBox spacing="10"><Button text="Start over" onAction="#startOver" styleClass=""/><TextField fx:id="name" promptText="Pack name" HBox.hgrow="ALWAYS"/></HBox>
+<HBox spacing="10" alignment="CENTER_LEFT"><Label text="Minecraft" styleClass="muted"/><ComboBox fx:id="version"/><Label text="Loader" styleClass="muted"/><ComboBox fx:id="loader"/><CheckBox fx:id="snapshots" text="Include snapshots" onAction="#showVersions"/></HBox>
 <TextField fx:id="description" promptText="Description"/>
 <TabPane VBox.vgrow="ALWAYS" tabClosingPolicy="UNAVAILABLE">
 <Tab text="Mod browser"><content><VBox spacing="10" styleClass="tab-body"><HBox spacing="8"><TextField fx:id="query" promptText="Search mods" onAction="#searchMods" HBox.hgrow="ALWAYS"/><ComboBox fx:id="category" onAction="#searchMods"/><ComboBox fx:id="sort" onAction="#searchMods"/></HBox><ScrollPane fx:id="scroll" fitToWidth="true" VBox.vgrow="ALWAYS"><VBox fx:id="results" spacing="8"/></ScrollPane><HBox spacing="10" alignment="CENTER"><Button text="Previous" onAction="#previousPage" styleClass=""/><Label fx:id="pageLabel"/><Button text="Next" onAction="#nextPage" styleClass=""/><CheckBox fx:id="auto" text="Add required dependencies" selected="true"/></HBox></VBox></content></Tab>

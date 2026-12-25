@@ -16,7 +16,7 @@ import javafx.geometry.Rectangle2D;
 
 public class ShellController {
  public static ShellController instance;
- @FXML private HBox sidebar;
+ @FXML private VBox sidebar;
  @FXML private Region spacer;
  @FXML private Button maximizeButton;
  @FXML private Button update;
@@ -38,6 +38,10 @@ public class ShellController {
   }
   UpdateChecker.start();
   status.textProperty().bind(GameService.status);
+  status.textProperty().addListener((o, a, text) -> {
+   status.getStyleClass().remove("running");
+   if ("Minecraft is running".equals(text)) status.getStyleClass().add("running");
+  });
   bar.progressProperty().bind(GameService.progress);
   bar.visibleProperty().bind(GameService.busy);
   update.disableProperty().bind(GameService.busy);

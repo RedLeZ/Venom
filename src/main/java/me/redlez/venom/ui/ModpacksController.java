@@ -16,7 +16,7 @@ import java.util.function.Consumer;
 public class ModpacksController {
  @FXML private TextField query;
  @FXML private ComboBox<String> version, category, sort;
- @FXML private VBox rail;
+ @FXML private HBox rail;
  @FXML private ScrollPane scroll;
  @FXML private Button previousButton, nextButton;
  @FXML private Label pageLabel;
@@ -58,9 +58,8 @@ public class ModpacksController {
      Image icon = Images.svg(Json.string(Json.get(tag, "icon"), ""), 48);
      if (icon == null) continue;
      ImageView view = new ImageView(icon);
-     view.setFitWidth(22); view.setFitHeight(22);
+     view.setFitWidth(16); view.setFitHeight(16);
      button.setGraphic(view);
-     button.setContentDisplay(ContentDisplay.TOP);
     }
    }
   });

@@ -22,6 +22,7 @@ import java.util.concurrent.*;
 
 public class VenomApp extends javafx.application.Application {
  @Override public void start(Stage stage) {
+  loadFonts();
   var icon = new Image(getClass().getResource("/me/redlez/venom/img/icon.png").toExternalForm());
   var logo = new ImageView(icon);
   logo.setFitWidth(96); logo.setFitHeight(96);
@@ -64,6 +65,17 @@ public class VenomApp extends javafx.application.Application {
       });
      });
     }));
+ }
+
+ /** Registers the display font so the stylesheet can use it by name. */
+ private static void loadFonts() {
+  for (String weight : new String[]{"Bold", "SemiBold"}) {
+   try (var in = VenomApp.class.getResourceAsStream("/me/redlez/venom/font/ChakraPetch-" + weight + ".ttf")) {
+    javafx.scene.text.Font.loadFont(in, 12);
+   } catch (IOException e) {
+    // The system font is used instead.
+   }
+  }
  }
 
  private static void after(double seconds, Runnable next) {

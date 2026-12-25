@@ -3,17 +3,31 @@
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.canvas.Canvas?>
 <ScrollPane xmlns:fx="http://javafx.com/fxml/1" fx:controller="me.redlez.venom.ui.HomeController" fitToWidth="true">
-<VBox spacing="18" styleClass="page">
-<StackPane fx:id="hero" styleClass="hero" minWidth="0" minHeight="230">
-<Canvas fx:id="embers" managed="false" height="230"/>
-<VBox spacing="12" alignment="CENTER">
-<Label fx:id="greeting" styleClass="title"/>
-<HBox spacing="8" alignment="CENTER"><ComboBox fx:id="type"/><ComboBox fx:id="version"/><ComboBox fx:id="loader"/></HBox>
-<Button fx:id="playButton" text="PLAY" onAction="#play" styleClass="play"/>
-</VBox></StackPane>
-<HBox fx:id="stats" spacing="12"/>
-<Label text="Jump back in" styleClass="heading"/><HBox fx:id="recent" spacing="12"/>
-<HBox spacing="12" alignment="CENTER_LEFT"><Label text="Popular modpacks" styleClass="heading"/><Region HBox.hgrow="ALWAYS"/><Button text="Open Aternos" onAction="#openAternos"/></HBox>
-<HBox fx:id="popular" spacing="12"/>
+<VBox>
+<VBox fx:id="hero" spacing="16" styleClass="hero" minWidth="0">
+ <Label fx:id="greeting" styleClass="display"/>
+ <HBox spacing="12">
+  <VBox spacing="5"><Label text="Release type" styleClass="field-label"/><ComboBox fx:id="type" prefWidth="140"/></VBox>
+  <VBox spacing="5"><Label text="Game version or pack" styleClass="field-label"/><ComboBox fx:id="version" prefWidth="260"/></VBox>
+  <VBox spacing="5"><Label text="Mod loader" styleClass="field-label"/><ComboBox fx:id="loader" prefWidth="140"/></VBox>
+ </HBox>
+ <HBox spacing="18" alignment="CENTER_LEFT">
+  <Button fx:id="playButton" text="Play" onAction="#play" styleClass="play" minWidth="-Infinity"><graphic><Region styleClass="ico,ico-play,ico-big"/></graphic></Button>
+  <Label fx:id="summary" styleClass="summary" wrapText="true" minWidth="0" HBox.hgrow="ALWAYS"/>
+ </HBox>
+</VBox>
+<Pane minWidth="0" prefWidth="0" minHeight="40"><Canvas fx:id="drips" height="40"/></Pane>
+<VBox spacing="14" styleClass="page,under-hero">
+ <HBox spacing="18" alignment="CENTER_LEFT">
+  <Label text="In the version list:" styleClass="muted"/>
+  <Label text="Installed" styleClass="key,key-installed"><graphic><Region styleClass="swatch"/></graphic></Label>
+  <Label text="Your pack" styleClass="key,key-custom"><graphic><Region styleClass="swatch"/></graphic></Label>
+  <Label text="Modpack" styleClass="key,key-modpack"><graphic><Region styleClass="swatch"/></graphic></Label>
+ </HBox>
+ <Label text="Jump back in" styleClass="heading"/><HBox fx:id="recent" spacing="10"/>
+ <HBox spacing="12" alignment="CENTER_LEFT"><Label text="Popular modpacks" styleClass="heading"/><Region HBox.hgrow="ALWAYS"/><Button text="Manage servers on Aternos" onAction="#openAternos"/></HBox>
+ <HBox fx:id="popular" spacing="10"/>
+ <Label text="Your activity" styleClass="heading"/><HBox fx:id="stats" styleClass="stats"/>
+</VBox>
 </VBox>
 </ScrollPane>

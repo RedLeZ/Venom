@@ -20,9 +20,9 @@ public class HomeController {
  @FXML private ComboBox<String> type, loader;
  @FXML private ComboBox<Library.Choice> version;
  @FXML private Button playButton;
- @FXML private Label greeting;
- @FXML private StackPane hero;
- @FXML private Canvas embers;
+ @FXML private Label greeting, summary;
+ @FXML private VBox hero;
+ @FXML private Canvas drips;
  @FXML private HBox stats, recent, popular;
  private java.util.List<me.redlez.dragonruntime.model.VersionInfo> all = java.util.List.of();
 
@@ -43,14 +43,17 @@ public class HomeController {
   version.valueProperty().addListener((o, x, c) -> {
    // A pack brings its own loader, so the loader menu only applies to plain versions.
    boolean pack = c != null && c.instance() != null;
-   loader.setVisible(!pack); loader.setManaged(!pack);
+   loader.getParent().setVisible(!pack); loader.getParent().setManaged(!pack);
+   describe();
   });
+  loader.valueProperty().addListener((o, x, l) -> describe());
   // Recolour the list once a download finishes.
   GameService.busy.addListener(new javafx.beans.value.WeakChangeListener<>(busyListener));
   type.getSelectionModel().selectFirst();
   playButton.disableProperty().bind(GameService.busy);
-  embers.widthProperty().bind(hero.widthProperty());
-  animate();
+  drips.widthProperty().bind(hero.widthProperty());
+  drips.widthProperty().addListener((o, x, width) -> drawDrips());
+  describe();
   showStats();
   showRecent();
   background(() -> {
@@ -82,26 +85,23 @@ public class HomeController {
 
  private void background(Runnable work) { Thread t = new Thread(work); t.setDaemon(true); t.start(); }
 
- /** Slow red embers rising behind the Play button. */
- private void animate() {
-  double[][] dots = new double[40][4];
-  var random = new java.util.Random();
-  for (double[] d : dots) { d[0] = random.nextDouble(); d[1] = random.nextDouble() * 230; d[2] = 1 + random.nextDouble() * 3; d[3] = 0.15 + random.nextDouble() * 0.4; }
-  new AnimationTimer() {
-   private boolean attached;
-   @Override public void handle(long now) {
-    if (embers.getScene() != null) attached = true;
-    else if (attached) { stop(); return; }
-    var g = embers.getGraphicsContext2D();
-    g.clearRect(0, 0, embers.getWidth(), 230);
-    for (double[] d : dots) {
-     d[1] -= d[3];
-     if (d[1] < 0) d[1] = 230;
-     g.setFill(Color.rgb(255, 74, 87, 0.6 * d[1] / 230));
-     g.fillOval(d[0] * embers.getWidth(), d[1], d[2], d[2]);
-    }
-   }
-  }.start();
+ /** A blocky venom drip under the wine panel, on the same 8px grid at every width. */
+ private void drawDrips() {
+  int[] depth = {2, 1, 1, 3, 5, 3, 1, 1, 2, 2, 1, 1, 1, 4, 2, 1, 1, 1, 2, 1, 1, 3, 1, 1};
+  var g = drips.getGraphicsContext2D();
+  g.clearRect(0, 0, drips.getWidth(), drips.getHeight());
+  g.setFill(Color.web("#4d0f1f"));
+  for (int i = 0; i * 8 < drips.getWidth(); i++) g.fillRect(i * 8, 0, 8, depth[i % depth.length] * 7);
+ }
+
+ /** Says in words what the Play button is about to do. */
+ private void describe() {
+  Library.Choice c = version.getValue();
+  if (c == null) summary.setText("Waiting for the version list.");
+  else if (c.instance() != null) summary.setText("Starts " + c.label());
+  else if ("NeoForge".equals(loader.getValue())) summary.setText("NeoForge isn't supported yet. Pick another loader.");
+  else summary.setText("Starts Minecraft " + c.mc() + ("Vanilla".equals(loader.getValue()) ? " without mods." : " with " + loader.getValue() + ".")
+    + (c.kind().equals("installed") ? "" : "\nMissing files download first."));
  }
 
  private void showStats() {
@@ -114,9 +114,6 @@ public class HomeController {
   Label number = new Label(value), caption = new Label(name);
   number.getStyleClass().add("heading"); caption.getStyleClass().add("muted");
   VBox box = new VBox(4, number, caption);
-  box.getStyleClass().add("stat");
-  HBox.setHgrow(box, Priority.ALWAYS);
-  box.setMaxWidth(Double.MAX_VALUE);
   stats.getChildren().add(box);
  }
 

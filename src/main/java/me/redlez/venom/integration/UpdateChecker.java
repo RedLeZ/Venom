@@ -10,7 +10,7 @@ import me.redlez.dragonruntime.internal.Json;
 import java.util.concurrent.*;
 
 public final class UpdateChecker {
- static final String REPO = "Redlez/Venom"; //
+ static final String REPO = "Redlez/Venom"; // TODO: your public GitHub repo
  public static final String VERSION = "1.0.1";   // raise this with every release
  public static final StringProperty latest = new SimpleStringProperty("");
  private static volatile String page = "";
