@@ -23,9 +23,16 @@ public final class Installer {
         String metadataUrl=Json.string(versionEntry.get("url"),null);if(metadataUrl==null)throw new IOException("Version metadata URL missing for "+id);
         Path versionDir=root.resolve("versions").resolve(id);Files.createDirectories(versionDir);
         Path versionJsonFile=versionDir.resolve(id+".json");
-        String versionJsonText=http.getText(metadataUrl);
-        Map<String,Object> version=Json.object(Json.parse(versionJsonText));
-        Files.writeString(versionJsonFile, versionJsonText, StandardOpenOption.CREATE,StandardOpenOption.TRUNCATE_EXISTING);
+        // Venom patch: only fetch the version file when the local copy is missing or out of date.
+        String metadataSha1=Json.string(versionEntry.get("sha1"),null);
+        boolean haveJson=Files.isRegularFile(versionJsonFile);
+        if(!haveJson||metadataSha1==null||!HttpFiles.isValid(versionJsonFile,metadataSha1,0)){
+            try{Files.writeString(versionJsonFile,http.getText(metadataUrl));}
+            catch(IOException e){if(!haveJson)throw e;listener.onLog("Offline, using the saved version file for "+id);}
+        }
+        Map<String,Object> version=Json.object(Json.parse(Files.readString(versionJsonFile)));
+        // Stays behind if the install is interrupted, so the version isn't listed as installed.
+        Path incomplete=versionDir.resolve(".incomplete");Files.writeString(incomplete,"");
 
         List<DownloadTask> tasks=new ArrayList<>(); Set<Path> nativeArchives=new LinkedHashSet<>();
         for(Object raw:Json.array(version.get("libraries"))){Map<String,Object> lib=Json.object(raw);if(!Rules.allowed(lib.get("rules"),Map.of()))continue;
@@ -68,13 +75,22 @@ public final class Installer {
             // Virtual asset links are materialized after object downloads complete.
         }
 
-        long bytes=tasks.stream().mapToLong(t->Math.max(0,t.size)).sum();listener.onLog("Installing "+id+": "+tasks.size()+" files, about "+bytes+" bytes");
-        runTasks(tasks);
+        List<DownloadTask> missing=findMissing(tasks);
+        long bytes=missing.stream().mapToLong(t->Math.max(0,t.size)).sum();
+        listener.onLog("Installing "+id+": "+missing.size()+" files, about "+bytes+" bytes ("+(tasks.stream().map(DownloadTask::path).distinct().count()-missing.size())+" already there)");
+        runTasks(missing);
         if(assetIndexId!=null){Path indexPath=root.resolve("assets/indexes").resolve(assetIndexId+".json");createVirtualAssets(Json.object(Json.parse(Files.readString(indexPath))),indexPath);}
         Path nativesDir=versionDir.resolve(id+"-natives");
-        if(Files.exists(nativesDir))try(var walk=Files.walk(nativesDir)){for(Path p:walk.sorted(Comparator.reverseOrder()).toList())Files.deleteIfExists(p);}
-        Files.createDirectories(nativesDir);
-        for(Path archive:nativeArchives)NativeExtractor.extract(archive,nativesDir);
+        try{
+            if(Files.exists(nativesDir))try(var walk=Files.walk(nativesDir)){for(Path p:walk.sorted(Comparator.reverseOrder()).toList())Files.deleteIfExists(p);}
+            Files.createDirectories(nativesDir);
+            for(Path archive:nativeArchives)NativeExtractor.extract(archive,nativesDir);
+        }catch(IOException e){
+            // Windows locks these while a game is running; the ones already there still work.
+            if(!Files.isDirectory(nativesDir))throw e;
+            listener.onLog("Kept the existing native files: "+e.getMessage());
+        }
+        Files.deleteIfExists(incomplete);
         return new InstallResult(id,id,root,bytes);
     }
 
@@ -83,6 +99,16 @@ public final class Installer {
         if(url==null||relative==null)throw new IOException("Invalid download metadata: missing URL or path");
         Path destination=base.resolve(relative).normalize();if(!destination.startsWith(base.normalize()))throw new IOException("Unsafe download path: "+relative);
         tasks.add(new DownloadTask(url,destination,sha1,Json.longValue(item.get("size"),0),destination.getFileName().toString()));return destination;
+    }
+    /** Checks what is already on disk (size and SHA-1) and returns only what still has to be fetched. */
+    private List<DownloadTask> findMissing(List<DownloadTask> tasks) throws Exception {
+        Map<Path,DownloadTask> unique=new LinkedHashMap<>();for(DownloadTask task:tasks)unique.put(task.path,task);
+        listener.onLog("Checking "+unique.size()+" files");
+        Map<DownloadTask,Future<Boolean>> checks=new LinkedHashMap<>();
+        for(DownloadTask task:unique.values())checks.put(task,workers.submit(()->HttpFiles.isValid(task.path,task.sha1,task.size)));
+        List<DownloadTask> missing=new ArrayList<>();
+        for(var check:checks.entrySet())if(!check.getValue().get())missing.add(check.getKey());
+        return missing;
     }
     private void runTasks(List<DownloadTask> tasks) throws Exception {
         List<Future<?>> futures=new ArrayList<>();for(DownloadTask task:tasks)futures.add(workers.submit(()->{try{http.download(task.url,task.path,task.sha1,task.size,task.name);}catch(Exception e){throw new CompletionException(e);}}));
@@ -104,7 +130,8 @@ public final class Installer {
     private static final class VersionManagerData {
         static Map<String,Object> manifest(HttpFiles http,Path root)throws Exception{
             Path file=root.resolve("cache/version_manifest_v2.json");if(Files.isRegularFile(file)&&Files.getLastModifiedTime(file).toInstant().isAfter(java.time.Instant.now().minusSeconds(3600)))return Json.object(Json.parse(Files.readString(file)));
-            String json=http.getText("https://piston-meta.mojang.com/mc/game/version_manifest_v2.json");Files.createDirectories(file.getParent());Files.writeString(file,json);return Json.object(Json.parse(json));
+            try{String json=http.getText("https://piston-meta.mojang.com/mc/game/version_manifest_v2.json");Files.createDirectories(file.getParent());Files.writeString(file,json);return Json.object(Json.parse(json));}
+            catch(IOException e){if(!Files.isRegularFile(file))throw e;return Json.object(Json.parse(Files.readString(file)));}
         }
     }
 }

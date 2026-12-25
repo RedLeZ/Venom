@@ -14,6 +14,9 @@ public final class HttpFiles {
     private final RuntimeListener listener;
     public HttpFiles(HttpClient client, RuntimeListener listener) { this.client=client; this.listener=listener; }
 
+    // Venom patch: the app may point at an identical file already on this PC (null if there is none).
+    public static volatile java.util.function.BiFunction<Path,String,Path> localCopy;
+
     public String getText(String url) throws IOException, InterruptedException {
         HttpRequest req=HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofMinutes(2))
                 .header("User-Agent", "DragonRuntime/0.1 (https://github.com/RedLeZ)").GET().build();
@@ -40,11 +43,22 @@ public final class HttpFiles {
         if (isValid(destination, expectedSha1, expectedSize)) {
             long cachedSize=Files.size(destination);
             listener.onTaskStarted(task,expectedSize>0?expectedSize:cachedSize);
-            listener.onProgress(task,cachedSize,expectedSize>0?expectedSize:cachedSize);
             listener.onTaskCompleted(task);
             return;
         }
         Path temp=Files.createTempFile(destination.toAbsolutePath().getParent(),"dl-",".part");
+        Path found=localCopy==null?null:localCopy.apply(destination,expectedSha1);
+        if(found!=null){
+            try{
+                Files.copy(found,temp,StandardCopyOption.REPLACE_EXISTING);
+                if(isValid(temp,expectedSha1,expectedSize)){
+                    Files.move(temp,destination,StandardCopyOption.REPLACE_EXISTING);
+                    listener.onLog("Reused "+task+" from "+found);
+                    listener.onTaskCompleted(task);
+                    return;
+                }
+            }catch(IOException e){listener.onLog("Couldn't reuse "+found+", downloading instead: "+e.getMessage());}
+        }
         HttpRequest req=HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofMinutes(10))
                 .header("User-Agent", "DragonRuntime/0.1 (https://github.com/RedLeZ)").GET().build();
         HttpResponse<InputStream> response=client.send(req,HttpResponse.BodyHandlers.ofInputStream());

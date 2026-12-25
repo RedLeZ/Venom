@@ -41,3 +41,6 @@ build/
 .idea/
 dist/
 *.zip
+
+### JVM crash logs ###
+hs_err_pid*.log

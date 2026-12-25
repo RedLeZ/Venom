@@ -32,7 +32,10 @@ public final class VersionManager {
     Map<String,Object> manifest(boolean refresh) throws IOException, InterruptedException {
         Path file=cacheDirectory.resolve("version_manifest_v2.json");
         if(!refresh&&Files.isRegularFile(file)&&Files.getLastModifiedTime(file).toInstant().isAfter(Instant.now().minusSeconds(3600)))return Json.object(Json.parse(Files.readString(file)));
-        String content=http.getText(MANIFEST_URL);Files.createDirectories(file.getParent());Files.writeString(file,content,StandardOpenOption.CREATE,StandardOpenOption.TRUNCATE_EXISTING);
+        String content;
+        try{content=http.getText(MANIFEST_URL);}
+        catch(IOException e){if(!Files.isRegularFile(file))throw e;return Json.object(Json.parse(Files.readString(file)));}
+Files.createDirectories(file.getParent());Files.writeString(file,content,StandardOpenOption.CREATE,StandardOpenOption.TRUNCATE_EXISTING);
         return Json.object(Json.parse(content));
     }
 }
