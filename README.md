@@ -26,13 +26,6 @@ Every push to `main` builds the Windows app and publishes a release with the nex
 
 In the packaged app, the Update button downloads the new release, replaces `Venom.exe`, `app` and `runtime`, and reopens the launcher. If the folder can't be written to, or when run from an IDE, it opens the release page. If an update goes wrong, see `%TEMP%\venom-update.log`.
 
-## Discord status
-
-1. Create an application at https://discord.com/developers/applications. Its name is what Discord shows.
-2. `CLIENT_ID` in `integration/DiscordPresence.java` holds the Application ID; change it only if you make a new application.
-3. Optional: under Rich Presence > Art Assets, upload an image named `venom`.
-4. In the launcher, turn on Settings > Launcher > Show Discord status, then Save.
-
 ## Layout
 
     src/main/java/me/redlez/venom/
