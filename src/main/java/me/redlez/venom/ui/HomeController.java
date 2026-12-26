@@ -3,7 +3,6 @@ package me.redlez.venom.ui;
 import me.redlez.venom.game.GameService;
 import me.redlez.venom.game.Library;
 import me.redlez.venom.game.Memory;
-import me.redlez.venom.game.VenomConnect;
 import me.redlez.venom.pack.ModpackService;
 
 import javafx.animation.AnimationTimer;
@@ -21,13 +20,9 @@ public class HomeController {
  @FXML private ComboBox<String> type, loader;
  @FXML private ComboBox<Library.Choice> version;
  @FXML private Button playButton;
- @FXML private CheckBox connect;
- @FXML private Label connectHelp;
- private String loaderBefore; // what to go back to when Venom Connect is unticked
  @FXML private Label greeting, summary;
  @FXML private VBox hero;
- @FXML private Canvas drips, embers; // Blocks has drips, Ember has embers
- @FXML private StackPane heroStack;
+ @FXML private Canvas drips;
  @FXML private HBox stats, recent, popular;
  private java.util.List<me.redlez.dragonruntime.model.VersionInfo> all = java.util.List.of();
 
@@ -56,23 +51,8 @@ public class HomeController {
   GameService.busy.addListener(new javafx.beans.value.WeakChangeListener<>(busyListener));
   type.getSelectionModel().selectFirst();
   playButton.disableProperty().bind(GameService.busy);
-  if (drips != null) {
-   drips.widthProperty().bind(hero.widthProperty());
-   drips.widthProperty().addListener((o, x, width) -> drawDrips());
-  }
-  if (embers != null) {
-   embers.widthProperty().bind(heroStack.widthProperty());
-   embers.heightProperty().bind(heroStack.heightProperty());
-   if (GameService.prefs.getBoolean("embers", true)) rise();
-  }
-  var help = new Tooltip("Venom Connect is a mod that lets you join your friends' worlds.\nWhen a friend opens to LAN, you join them automatically.\nWorks with " + VenomConnect.LOADER + " " + VenomConnect.MC + ".");
-  help.setShowDelay(javafx.util.Duration.millis(100));
-  help.setShowDuration(javafx.util.Duration.INDEFINITE);
-  connectHelp.setTooltip(help);
-  connect.disableProperty().bind(GameService.busy);
-  connect.setSelected(VenomConnect.enabled());
-  connect.selectedProperty().addListener((o, x, on) -> { VenomConnect.enabled(on); applyConnect(); });
-  applyConnect();
+  drips.widthProperty().bind(hero.widthProperty());
+  drips.widthProperty().addListener((o, x, width) -> drawDrips());
   describe();
   showStats();
   showRecent();
@@ -88,21 +68,6 @@ public class HomeController {
     Platform.runLater(() -> hits.forEach(this::addPack));
    } catch (Exception e) { Platform.runLater(() -> popular.getChildren().setAll(new Label("Couldn't reach Modrinth."))); }
   });
- }
-
- /** With Venom Connect ticked, only what the mod supports can be picked. */
- private void applyConnect() {
-  if (connect.isSelected()) {
-   if (!VenomConnect.LOADER.equals(loader.getValue())) loaderBefore = loader.getValue();
-   type.setValue("Release");
-   loader.setValue(VenomConnect.LOADER);
-   loader.getItems().setAll(VenomConnect.LOADER);
-  } else {
-   loader.getItems().setAll("Vanilla", "Fabric", "Forge", "NeoForge", "Quilt");
-   loader.setValue(loaderBefore != null ? loaderBefore : GameService.prefs.get("lastLoader", "Vanilla"));
-  }
-  type.setDisable(connect.isSelected());
-  showVersions();
  }
 
  private final javafx.beans.value.ChangeListener<Boolean> busyListener = (o, was, busy) -> { if (!busy) showVersions(); };
@@ -129,36 +94,6 @@ public class HomeController {
   for (int i = 0; i * 8 < drips.getWidth(); i++) g.fillRect(i * 8, 0, 8, depth[i % depth.length] * 7);
  }
 
- /** Embers drifting up behind the Play button. They rest while the window isn't in use. */
- private void rise() {
-  var random = new java.util.Random();
-  double[][] sparks = new double[46][5]; // across, height risen, size, speed, sway
-  for (double[] s : sparks) s[0] = random.nextDouble();
-  for (double[] s : sparks) { s[1] = random.nextDouble(); s[2] = 1.2 + random.nextDouble() * 2.6; s[3] = .03 + random.nextDouble() * .09; s[4] = random.nextDouble() * 6.28; }
-  new AnimationTimer() {
-   private boolean attached;
-   private long last;
-   @Override public void handle(long now) {
-    if (embers.getScene() != null) attached = true;
-    else if (attached) { stop(); return; }
-    double passed = last == 0 ? 0 : Math.min(.05, (now - last) / 1e9);
-    last = now;
-    var window = embers.getScene() == null ? null : embers.getScene().getWindow();
-    if (window != null && !window.isFocused() && passed > 0) return;
-    var g = embers.getGraphicsContext2D();
-    double w = embers.getWidth(), tall = embers.getHeight();
-    g.clearRect(0, 0, w, tall);
-    for (double[] s : sparks) {
-     s[1] = (s[1] + s[3] * passed * 2) % 1;
-     double x = s[0] * w + Math.sin(s[4] + s[1] * 9) * 9, y = tall - s[1] * tall;
-     // Bright and yellow near the heat, red and faint as they climb.
-     g.setFill(Color.web("#ff4a3d").interpolate(Color.web("#ffb35c"), 1 - s[1]).deriveColor(0, 1, 1, .75 * (1 - s[1])));
-     g.fillOval(x, y, s[2], s[2]);
-    }
-   }
-  }.start();
- }
-
  /** Says in words what the Play button is about to do. */
  private void describe() {
   Library.Choice c = version.getValue();
@@ -179,11 +114,6 @@ public class HomeController {
   Label number = new Label(value), caption = new Label(name);
   number.getStyleClass().add("heading"); caption.getStyleClass().add("muted");
   VBox box = new VBox(4, number, caption);
-  if (Theme.ember()) { // one card each, sharing the width
-   box.getStyleClass().add("stat");
-   box.setMaxWidth(Double.MAX_VALUE);
-   HBox.setHgrow(box, Priority.ALWAYS);
-  }
   stats.getChildren().add(box);
  }
 
@@ -222,17 +152,13 @@ public class HomeController {
   Library.Choice current = version.getValue();
   String last = current != null ? current.key() : GameService.prefs.get("lastChoice", "");
   var packs = Library.packs();
-  var listed = Library.versions(all.stream().filter(v -> v.type().equals(wanted)).map(v -> v.id()).filter(id -> GameService.prefs.getBoolean("oldReleases", true) || !wanted.equals("release") || !id.matches("1\\.[0-6](\\..*)?|1\\.7(\\.[0-9])?"))
+  var plain = Library.versions(all.stream().filter(v -> v.type().equals(wanted)).map(v -> v.id()).filter(id -> GameService.prefs.getBoolean("oldReleases", true) || !wanted.equals("release") || !id.matches("1\\.[0-6](\\..*)?|1\\.7(\\.[0-9])?"))
     .filter(id -> id.matches("[A-Za-z0-9._-]+")).toList(), loader.getValue());
   var choices = new java.util.ArrayList<>(packs);
-  choices.addAll(listed);
-  if (connect.isSelected()) {
-   choices.removeIf(c -> !VenomConnect.supports(c.mc(), c.instance() == null ? VenomConnect.LOADER : c.loader()));
-  }
-  var plain = listed.stream().filter(choices::contains).toList();
+  choices.addAll(plain);
   version.getItems().setAll(choices);
   version.setValue(choices.stream().filter(c -> c.key().equals(last)).findFirst()
-    .orElse(!plain.isEmpty() ? plain.get(0) : connect.isSelected() && !choices.isEmpty() ? choices.get(0) : null));
+    .orElse(plain.isEmpty() ? null : plain.get(0)));
  }
 
  @FXML void openAternos() {
@@ -254,7 +180,7 @@ public class HomeController {
   if (GameService.prefs.getBoolean("minimize", false)) ((javafx.stage.Stage) playButton.getScene().getWindow()).setIconified(true);
  }
  @FXML void play() {
-  if (!connect.isSelected()) GameService.prefs.put("lastLoader", loader.getValue());
+  GameService.prefs.put("lastLoader", loader.getValue());
   Library.Choice c = version.getValue();
   if (c == null) { GameService.status.set("Pick a version first."); return; }
   GameService.prefs.put("lastChoice", c.key());

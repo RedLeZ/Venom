@@ -142,16 +142,3 @@
 .mods .tab-pane > .tab-header-area > .headers-region > .tab:selected { -fx-border-color: v-purple; }
 .mods .check-box:selected .box { -fx-background-color: #7228d9; -fx-border-color: v-purple; }
 .mods .tile:hover { -fx-effect: dropshadow(gaussian, #9b4dff, 10, 0.6, 0, 0); }
-
-/* Friends: one box per friend */
-.friend-list { -fx-background-color: transparent; -fx-padding: 0; }
-.friend-list .friend-cell, .friend-list .friend-cell:filled:hover, .friend-list .friend-cell:filled:selected { -fx-background-color: transparent; -fx-padding: 0 0 8 0; }
-.friend-box { -fx-background-color: v-coal; -fx-border-color: v-line; -fx-border-width: 2; -fx-background-radius: 2; -fx-border-radius: 2; -fx-padding: 10 14; }
-.friend-cell:hover .friend-box { -fx-background-color: v-slate; }
-.friend-cell:selected .friend-box { -fx-border-color: v-red-hot; }
-
-.help { -fx-min-width: 18; -fx-min-height: 18; -fx-alignment: center; -fx-background-color: v-coal; -fx-background-radius: 9; -fx-border-color: v-bone; -fx-border-radius: 9; -fx-font-weight: bold; -fx-cursor: hand; }
-
-/* Theme picker in Settings */
-.theme-card { -fx-padding: 8; -fx-graphic-text-gap: 8; -fx-font-weight: bold; }
-.theme-card:selected { -fx-border-color: v-red-hot; }

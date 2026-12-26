@@ -62,7 +62,7 @@ public class MakerController {
  @FXML void create() { PackDraft.reset(); problems.getItems().clear(); open(); }
  @FXML void startOver() {
   var sure = new Alert(Alert.AlertType.CONFIRMATION, "Leave this pack? Changes you haven't exported will be lost when you start another one.");
-  Theme.style(sure.getDialogPane().getStylesheets());
+  sure.getDialogPane().getStylesheets().add(getClass().getResource("/me/redlez/venom/css/venom.css").toExternalForm());
   if (sure.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK) { editing = false; view(); }
  }
  private void refresh() {
