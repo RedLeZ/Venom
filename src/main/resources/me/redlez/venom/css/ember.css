@@ -1,0 +1,59 @@
+/* Ember: warm graphite and rounded panels. Only the Play button glows. Loaded after venom.css. */
+.root { v-black: #1b1a1d; v-coal: #252329; v-slate: #312e36; v-line: #46414a; v-wine: #33202a; v-red: #cf2e3b; v-red-hot: #ff5a50; v-bone: #f3eeee; v-ash: #b3abb0; v-bar: #141316; }
+.button, .toggle-button { -fx-background-radius: 9; -fx-border-radius: 9; -fx-padding: 7 16; }
+.button:hover, .toggle-button:hover { -fx-border-color: rgba(255,90,80,0.55); }
+.primary:hover { -fx-background-color: #e23b45; }
+.text-field, .text-area, .combo-box { -fx-background-radius: 9; -fx-border-radius: 9; -fx-border-width: 1; }
+.combo-box-popup .list-view { -fx-background-radius: 9; -fx-border-radius: 9; -fx-border-color: v-line; -fx-border-width: 1; -fx-padding: 4; }
+.list-view { -fx-background-radius: 10; }
+.list-cell { -fx-background-radius: 6; }
+.list-cell:filled:selected { -fx-background-color: #59242c; }
+.check-box .box { -fx-background-radius: 5; -fx-border-radius: 5; -fx-border-width: 1; -fx-border-color: #6f6873; }
+.slider .track { -fx-background-radius: 4; }
+.slider .thumb { -fx-background-radius: 10; -fx-pref-width: 18; -fx-pref-height: 18; }
+.progress-bar > .track { -fx-background-radius: 6; }
+.progress-bar > .bar { -fx-background-color: linear-gradient(to right, #a51d29, #ff6a4d); -fx-background-radius: 6; }
+.scroll-bar .thumb { -fx-background-radius: 6; }
+.titled-pane > .title { -fx-background-radius: 9; }
+
+.shell { -fx-border-color: #47232b; }
+.titlebar { -fx-padding: 4 4 4 12; -fx-background-color: v-bar; }
+.brand { -fx-font-size: 18px; -fx-padding: 0 8 0 0; }
+.titlebar .win { -fx-min-width: 34; -fx-padding: 7 9; }
+.tabs .nav { -fx-font-size: 13px; -fx-padding: 8 6 6 6; -fx-background-radius: 0; -fx-border-radius: 0; -fx-border-color: transparent; -fx-border-width: 0 0 3 0; -fx-text-fill: v-ash; }
+.tabs .nav:hover { -fx-background-color: transparent; -fx-text-fill: v-bone; }
+.tabs .nav:focused { -fx-border-color: v-ash; }
+.tabs .nav.active, .tabs .nav.nav-mods.active { -fx-background-color: transparent; -fx-border-color: v-red-hot; -fx-text-fill: v-bone; }
+.tabs .nav .ico { -fx-padding: 0; -fx-min-height: 0; -fx-pref-height: 0; -fx-max-height: 0; visibility: hidden; -fx-min-width: 0; -fx-pref-width: 0; -fx-max-width: 0; }
+.tabs .nav { -fx-graphic-text-gap: 0; }
+.top-account { -fx-padding: 0 2 0 0; -fx-spacing: 6; }
+.top-account .player { -fx-font-size: 13px; -fx-background-color: v-slate; -fx-background-radius: 7; -fx-padding: 3 8; }
+.footer { -fx-background-color: v-bar; -fx-border-color: transparent; }
+
+.page { -fx-padding: 20 24; }
+.box, .card { -fx-background-radius: 12; }
+.stat { -fx-background-radius: 11; -fx-border-radius: 11; -fx-border-width: 1; -fx-border-color: v-slate; }
+.button.stat:hover { -fx-border-color: v-red; }
+
+/* The hero: heat rising from the bottom edge. */
+.hero { -fx-background-color: linear-gradient(to bottom right, #2b282f, #321d24), radial-gradient(center 50% 115%, radius 75%, rgba(255,86,60,0.34), transparent); -fx-background-radius: 16; -fx-padding: 22 16 18 16; }
+.hero .combo-box { -fx-background-color: v-bar; -fx-border-color: v-line; }
+.hero .combo-box:focused { -fx-border-color: v-red-hot; }
+.hero .field-label, .hero .summary { -fx-text-fill: #d9ced1; }
+.play { -fx-background-color: linear-gradient(to bottom, #e53e44, #bd2130); -fx-background-radius: 12; -fx-border-radius: 12; -fx-padding: 11 78; -fx-effect: dropshadow(gaussian, rgba(255,70,60,0.65), 22, 0.15, 0, 3); }
+.play:hover { -fx-background-color: linear-gradient(to bottom, #f54b4b, #d02838); }
+.play:disabled { -fx-effect: null; }
+
+.login { -fx-alignment: center; -fx-padding: 18; }
+.login-top { -fx-background-color: v-coal; -fx-background-radius: 14 14 0 0; -fx-padding: 20 24 0 24; }
+.login-form { -fx-background-color: v-coal; -fx-background-radius: 0 0 14 14; -fx-padding: 16 24 18 24; }
+
+.rail-column { -fx-min-width: 78; -fx-pref-width: 78; }
+.rail { -fx-background-color: v-coal; -fx-font-size: 11px; -fx-padding: 9 2; -fx-graphic-text-gap: 5; }
+.tile, .hover, .mod-row, .friend-box { -fx-background-radius: 11; -fx-border-radius: 11; }
+.card-name { -fx-background-color: rgba(20,19,22,0.86); -fx-background-radius: 0 0 11 11; }
+.hover { -fx-background-color: rgba(30,28,33,0.97); }
+.friend-box { -fx-border-width: 1; }
+
+.settings { -fx-background-color: radial-gradient(center 50% 108%, radius 80%, #3a1f26, v-black); }
+.settings > .panel { -fx-max-width: 860; -fx-background-color: rgba(37,35,41,0.92); -fx-background-radius: 16; -fx-padding: 18 20; }

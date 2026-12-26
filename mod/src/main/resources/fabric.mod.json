@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "venomlan",
+  "version": "${version}",
+  "name": "Venom Connect",
+  "description": "Join your Venom friends automatically when they open to LAN.",
+  "environment": "client",
+  "entrypoints": { "client": ["me.redlez.venomlan.VenomLan"] },
+  "recommends": { "e4mc": "*" },
+  "depends": { "minecraft": "1.21.1", "fabricloader": ">=0.16.0", "fabric-api": "*", "java": ">=21" }
+}

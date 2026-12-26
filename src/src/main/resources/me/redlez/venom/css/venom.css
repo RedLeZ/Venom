@@ -1,0 +1,153 @@
+/* Venom: black, one red, bone white. Corners stay square, like blocks. */
+.root { v-black: #000000; v-coal: #1c0d12; v-slate: #2d151c; v-line: #4a2430; v-wine: #4d0f1f; v-red: #d8102a; v-red-hot: #ff2b45; v-bone: #f7f1f1; v-ash: #ab9da0; v-green: #8cff3f; v-purple: #9b4dff;
+  -fx-base: v-slate; -fx-background: v-black; -fx-control-inner-background: v-coal; -fx-accent: v-red; -fx-focus-color: v-red-hot; -fx-faint-focus-color: transparent; -fx-font-family: "Segoe UI"; -fx-font-size: 13px; }
+.label { -fx-text-fill: v-bone; }
+.button, .toggle-button { -fx-background-color: v-slate; -fx-background-radius: 2; -fx-border-radius: 2; -fx-border-width: 2; -fx-border-color: transparent; -fx-text-fill: v-bone; -fx-padding: 7 16; -fx-cursor: hand; }
+.button:hover { -fx-border-color: v-red; }
+.button:pressed { -fx-translate-y: 1; }
+.button:focused { -fx-border-color: v-red-hot; }
+.primary { -fx-background-color: v-red; -fx-text-fill: white; -fx-font-weight: bold; }
+.primary:hover { -fx-background-color: v-red-hot; }
+.primary:focused { -fx-border-color: white; }
+.large { -fx-font-size: 15px; -fx-padding: 12 28; -fx-min-width: 320; }
+.text-field, .text-area, .combo-box { -fx-background-color: v-coal; -fx-background-radius: 2; -fx-border-color: v-line; -fx-border-width: 2; -fx-border-radius: 2; }
+.text-field { -fx-padding: 7 11; -fx-text-fill: v-bone; }
+.text-input, .text-input:focused { -fx-prompt-text-fill: v-ash; }
+.text-field:focused, .text-area:focused, .combo-box:focused { -fx-border-color: v-red-hot; }
+.text-area .content, .text-area .scroll-pane, .text-area .viewport { -fx-background-color: transparent; }
+.combo-box { -fx-cursor: hand; -fx-padding: 2 4; }
+.combo-box .list-cell { -fx-background-color: transparent; -fx-text-fill: v-bone; }
+.combo-box .arrow { -fx-background-color: v-red-hot; }
+.combo-box-popup .list-view { -fx-background-color: v-coal; -fx-border-color: v-red; -fx-border-width: 2; -fx-padding: 2; }
+.list-view { -fx-background-color: v-coal; -fx-padding: 4; }
+.list-cell { -fx-background-color: transparent; -fx-padding: 8 10; -fx-text-fill: v-bone; }
+.list-cell:filled:hover { -fx-background-color: v-slate; }
+.list-cell:filled:selected { -fx-background-color: #5c0b16; }
+.check-box { -fx-cursor: hand; -fx-text-fill: v-bone; }
+.check-box .box { -fx-background-color: v-coal; -fx-border-color: #6d575b; -fx-border-width: 2; -fx-background-radius: 2; -fx-padding: 3; }
+.check-box:focused .box { -fx-border-color: v-bone; }
+.check-box:selected .box { -fx-background-color: v-red; -fx-border-color: v-red; }
+.check-box:selected .mark { -fx-background-color: white; }
+.slider .track { -fx-background-color: v-line; -fx-background-radius: 0; -fx-pref-height: 6; }
+.slider .thumb { -fx-background-color: v-red-hot; -fx-background-radius: 0; -fx-pref-width: 14; -fx-pref-height: 20; }
+.slider:focused .thumb { -fx-background-color: v-bone; }
+.progress-bar > .track { -fx-background-color: v-slate; -fx-background-radius: 0; }
+.progress-bar > .bar { -fx-background-color: v-green; -fx-background-radius: 0; -fx-background-insets: 0; -fx-padding: 4; }
+.scroll-pane, .scroll-pane > .viewport { -fx-background-color: transparent; -fx-padding: 0; }
+.scroll-bar, .scroll-bar .track { -fx-background-color: transparent; }
+.scroll-bar .thumb { -fx-background-color: v-line; -fx-background-radius: 0; }
+.scroll-bar .thumb:hover { -fx-background-color: v-red; }
+.scroll-bar .increment-button, .scroll-bar .decrement-button { -fx-background-color: transparent; -fx-padding: 0; }
+.scroll-bar .increment-arrow, .scroll-bar .decrement-arrow { -fx-shape: ""; -fx-padding: 0; }
+.scroll-bar:vertical { -fx-pref-width: 8; }
+.scroll-bar:horizontal { -fx-pref-height: 8; }
+.tab-pane > .tab-header-area > .tab-header-background { -fx-background-color: transparent; -fx-effect: null; }
+.tab-pane > .tab-header-area > .headers-region > .tab { -fx-background-color: transparent; -fx-border-color: transparent; -fx-border-width: 0 0 3 0; -fx-padding: 8 16; -fx-cursor: hand; }
+.tab-pane > .tab-header-area > .headers-region > .tab:selected { -fx-border-color: v-red-hot; }
+.tab-pane .focus-indicator { -fx-border-color: transparent; }
+.titled-pane > .title { -fx-background-color: v-slate; -fx-padding: 8 12; }
+.titled-pane > .content { -fx-background-color: transparent; -fx-border-color: transparent; }
+.dialog-pane, .dialog-pane > .header-panel { -fx-background-color: v-coal; }
+.dialog-pane > .content.label { -fx-text-fill: v-bone; }
+
+.shell { -fx-background-color: v-black; -fx-border-color: v-wine; }
+.titlebar { -fx-padding: 4 4 4 18; -fx-background-color: v-black; }
+.brand { -fx-font-family: "Chakra Petch"; -fx-font-weight: bold; -fx-font-size: 22px; -fx-text-fill: v-red-hot; }
+.win { -fx-background-color: transparent; -fx-min-width: 42; }
+.win:hover { -fx-background-color: v-slate; -fx-border-color: transparent; }
+.win-close:hover { -fx-background-color: v-red; }
+.sidebar { -fx-pref-width: 196; -fx-min-width: 196; -fx-padding: 12 10 10 10; -fx-background-color: v-coal; }
+.nav { -fx-background-color: transparent; -fx-alignment: center-left; -fx-padding: 9 12; -fx-graphic-text-gap: 12; -fx-font-family: "Chakra Petch"; -fx-font-weight: bold; -fx-font-size: 14px; }
+.nav:hover { -fx-background-color: v-slate; -fx-border-color: transparent; }
+.nav:focused { -fx-border-color: v-red-hot; }
+.nav.active { -fx-background-color: v-red; -fx-text-fill: white; }
+.account { -fx-padding: 12 6 0 6; -fx-border-color: v-line transparent transparent transparent; }
+.player { -fx-font-family: "Chakra Petch"; -fx-font-weight: bold; -fx-font-size: 16px; }
+.link { -fx-background-color: transparent; -fx-padding: 3 0; -fx-text-fill: v-ash; -fx-underline: true; }
+.link:hover { -fx-text-fill: v-red-hot; -fx-border-color: transparent; }
+.footer { -fx-padding: 6 18; -fx-background-color: v-black; -fx-border-color: v-line transparent transparent transparent; -fx-min-height: 30; }
+.footer .label { -fx-text-fill: v-ash; }
+
+/* Pixel icons, drawn on a small grid. */
+.ico { -fx-background-color: v-red-hot; -fx-min-width: 14; -fx-min-height: 14; -fx-pref-width: 14; -fx-pref-height: 14; -fx-max-width: 14; -fx-max-height: 14; }
+.nav.active .ico { -fx-background-color: white; }
+.ico-play { -fx-shape: "M1 0H3V1H5V2H7V3H8V5H7V6H5V7H3V8H1Z"; }
+.ico-packs { -fx-shape: "M0 0H3V3H0Z M5 0H8V3H5Z M0 5H3V8H0Z M5 5H8V8H5Z"; }
+.ico-make { -fx-shape: "M3 0H5V3H8V5H5V8H3V5H0V3H3Z"; }
+.ico-pad { -fx-shape: "M1 1H7V2H8V7H6V5H2V7H0V2H1Z"; }
+.ico-friends { -fx-shape: "M1 0H4V3H1Z M0 4H5V8H0Z M5 1H8V4H5Z M6 5H8V8H6Z"; }
+.ico-settings { -fx-shape: "M0 1H1V0H3V1H8V2H3V3H1V2H0Z M0 6H5V5H7V6H8V7H7V8H5V7H0Z"; }
+.ico-big { -fx-min-width: 18; -fx-min-height: 20; -fx-pref-width: 18; -fx-pref-height: 20; -fx-max-width: 18; -fx-max-height: 20; }
+
+.page { -fx-padding: 22 26; }
+.display { -fx-font-family: "Chakra Petch"; -fx-font-weight: bold; -fx-font-size: 34px; }
+.title { -fx-font-family: "Chakra Petch"; -fx-font-weight: bold; -fx-font-size: 28px; }
+.heading { -fx-font-family: "Chakra Petch"; -fx-font-weight: bold; -fx-font-size: 17px; }
+.muted { -fx-text-fill: v-ash; }
+.error { -fx-text-fill: v-red-hot; }
+.box { -fx-padding: 16 18; -fx-background-color: v-coal; }
+.card { -fx-padding: 24; -fx-background-color: v-coal; }
+
+/* The wine slab: everything needed to start a game. */
+.hero { -fx-background-color: v-wine; -fx-padding: 24 26 14 26; }
+.play .ico { -fx-background-color: white; }
+.hero .label, .login-top .label { -fx-text-fill: white; }
+.field-label { -fx-font-weight: bold; }
+.hero .combo-box { -fx-background-color: v-black; -fx-border-color: v-black; -fx-pref-height: 38; }
+.hero .combo-box:focused { -fx-border-color: white; }
+.summary { -fx-font-size: 14px; }
+.play { -fx-background-color: v-red; -fx-text-fill: white; -fx-font-family: "Chakra Petch"; -fx-font-weight: bold; -fx-font-size: 28px; -fx-padding: 12 56; -fx-graphic-text-gap: 16; }
+.play:hover { -fx-background-color: v-red-hot; -fx-border-color: white; }
+.play:focused { -fx-border-color: white; }
+.under-hero { -fx-padding: 4 26 24 26; }
+.key { -fx-graphic-text-gap: 7; }
+.swatch { -fx-min-width: 10; -fx-min-height: 10; -fx-max-width: 10; -fx-max-height: 10; }
+.key-installed .swatch { -fx-background-color: #8cff3f; }
+.key-custom .swatch { -fx-background-color: #f2b84b; }
+.key-modpack .swatch { -fx-background-color: #6cb6ff; }
+.stats { -fx-spacing: 40; -fx-padding: 14 18; -fx-background-color: v-coal; }
+.stat { -fx-padding: 12 16; -fx-background-color: v-coal; }
+
+.login-top { -fx-background-color: v-wine; -fx-padding: 22 32 24 32; }
+.login-form { -fx-padding: 20 32; }
+
+.rail { -fx-padding: 6 12; -fx-graphic-text-gap: 7; }
+.rail.active { -fx-background-color: v-red; -fx-text-fill: white; }
+.tile { -fx-background-color: v-slate; }
+.tile:hover { -fx-effect: dropshadow(gaussian, #d8102a, 10, 0.6, 0, 0); }
+.card-name { -fx-padding: 8 10; -fx-font-weight: bold; -fx-text-fill: white; -fx-background-color: rgba(0,0,0,0.85); }
+.hover { -fx-padding: 10; -fx-background-color: rgba(0,0,0,0.95); }
+.tab-body { -fx-padding: 12 0 0 0; }
+.mod-row { -fx-padding: 10; -fx-background-color: v-coal; }
+.form { -fx-padding: 18 8; }
+/* Version menu: installed versions, your own packs and installed modpacks. */
+.combo-box .list-cell.v-installed, .combo-box-popup .list-view .list-cell.v-installed { -fx-text-fill: #8cff3f; -fx-font-weight: bold; }
+.combo-box .list-cell.v-custom, .combo-box-popup .list-view .list-cell.v-custom { -fx-text-fill: #f2b84b; -fx-font-weight: bold; }
+.combo-box .list-cell.v-modpack, .combo-box-popup .list-view .list-cell.v-modpack { -fx-text-fill: #6cb6ff; -fx-font-weight: bold; }
+
+/* Green means ready or working. */
+.footer .label.running { -fx-text-fill: v-green; -fx-font-weight: bold; }
+
+/* Purple means mods: the Modpacks and Create a pack screens. */
+.ico-packs, .ico-make { -fx-background-color: v-purple; }
+.nav.active .ico-packs, .nav.active .ico-make { -fx-background-color: white; }
+.nav.nav-mods.active { -fx-background-color: #7228d9; }
+.mods { -fx-accent: v-purple; -fx-focus-color: v-purple; }
+.mods .title, .mods .display { -fx-text-fill: #b57bff; }
+.mods .primary, .mods .rail.active { -fx-background-color: #7228d9; }
+.mods .primary:hover { -fx-background-color: v-purple; }
+.mods .button:hover, .mods .button:focused { -fx-border-color: v-purple; }
+.mods .text-field:focused, .mods .combo-box:focused { -fx-border-color: v-purple; }
+.mods .combo-box .arrow { -fx-background-color: v-purple; }
+.mods .tab-pane > .tab-header-area > .headers-region > .tab:selected { -fx-border-color: v-purple; }
+.mods .check-box:selected .box { -fx-background-color: #7228d9; -fx-border-color: v-purple; }
+.mods .tile:hover { -fx-effect: dropshadow(gaussian, #9b4dff, 10, 0.6, 0, 0); }
+
+/* Friends: one box per friend */
+.friend-list { -fx-background-color: transparent; -fx-padding: 0; }
+.friend-list .friend-cell, .friend-list .friend-cell:filled:hover, .friend-list .friend-cell:filled:selected { -fx-background-color: transparent; -fx-padding: 0 0 8 0; }
+.friend-box { -fx-background-color: v-coal; -fx-border-color: v-line; -fx-border-width: 2; -fx-background-radius: 2; -fx-border-radius: 2; -fx-padding: 10 14; }
+.friend-cell:hover .friend-box { -fx-background-color: v-slate; }
+.friend-cell:selected .friend-box { -fx-border-color: v-red-hot; }
+
+.help { -fx-min-width: 18; -fx-min-height: 18; -fx-alignment: center; -fx-background-color: v-coal; -fx-background-radius: 9; -fx-border-color: v-bone; -fx-border-radius: 9; -fx-font-weight: bold; -fx-cursor: hand; }

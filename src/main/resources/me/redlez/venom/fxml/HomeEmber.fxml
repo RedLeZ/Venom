@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.canvas.Canvas?>
+<ScrollPane xmlns:fx="http://javafx.com/fxml/1" fx:controller="me.redlez.venom.ui.HomeController" fitToWidth="true">
+<VBox spacing="16" styleClass="page">
+<StackPane fx:id="heroStack" styleClass="hero" minWidth="0">
+ <Canvas fx:id="embers" managed="false" mouseTransparent="true"/>
+ <VBox fx:id="hero" spacing="16" alignment="CENTER" minWidth="0">
+  <Label fx:id="greeting" styleClass="display"/>
+  <HBox spacing="10" alignment="CENTER">
+   <VBox spacing="5"><Label text="Release type" styleClass="field-label"/><ComboBox fx:id="type" prefWidth="140"/></VBox>
+   <VBox spacing="5"><Label text="Game version or pack" styleClass="field-label"/><ComboBox fx:id="version" prefWidth="270"/></VBox>
+   <VBox spacing="5"><Label text="Mod loader" styleClass="field-label"/><ComboBox fx:id="loader" prefWidth="140"/></VBox>
+  </HBox>
+  <Button fx:id="playButton" text="Play" onAction="#play" styleClass="play" minWidth="-Infinity"><graphic><Region styleClass="ico,ico-play,ico-big"/></graphic></Button>
+  <Label fx:id="summary" styleClass="summary" wrapText="true" textAlignment="CENTER"/>
+  <HBox spacing="8" alignment="CENTER">
+   <CheckBox fx:id="connect" text="Load Venom Connect"/>
+   <Label fx:id="connectHelp" text="?" styleClass="help"/>
+  </HBox>
+ </VBox>
+</StackPane>
+<HBox fx:id="stats" spacing="12"/>
+<HBox spacing="18" alignment="CENTER_LEFT">
+ <Label text="Jump back in" styleClass="heading"/><Region HBox.hgrow="ALWAYS"/>
+ <Label text="In the version list:" styleClass="muted"/>
+ <Label text="Installed" styleClass="key,key-installed"><graphic><Region styleClass="swatch"/></graphic></Label>
+ <Label text="Your pack" styleClass="key,key-custom"><graphic><Region styleClass="swatch"/></graphic></Label>
+ <Label text="Modpack" styleClass="key,key-modpack"><graphic><Region styleClass="swatch"/></graphic></Label>
+</HBox>
+<HBox fx:id="recent" spacing="12"/>
+<HBox spacing="12" alignment="CENTER_LEFT"><Label text="Popular modpacks" styleClass="heading"/><Region HBox.hgrow="ALWAYS"/><Button text="Manage servers on Aternos" onAction="#openAternos"/></HBox>
+<HBox fx:id="popular" spacing="12"/>
+</VBox>
+</ScrollPane>
