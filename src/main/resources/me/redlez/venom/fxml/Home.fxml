@@ -13,6 +13,10 @@
  </HBox>
  <HBox spacing="18" alignment="CENTER_LEFT">
   <Button fx:id="playButton" text="Play" onAction="#play" styleClass="play" minWidth="-Infinity"><graphic><Region styleClass="ico,ico-play,ico-big"/></graphic></Button>
+  <HBox spacing="8" alignment="CENTER_LEFT" minWidth="-Infinity">
+   <CheckBox fx:id="connect" text="Load Venom Connect"/>
+   <Label fx:id="connectHelp" text="?" styleClass="help"/>
+  </HBox>
   <Label fx:id="summary" styleClass="summary" wrapText="true" minWidth="0" HBox.hgrow="ALWAYS"/>
  </HBox>
 </VBox>
