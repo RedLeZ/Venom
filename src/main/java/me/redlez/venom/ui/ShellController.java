@@ -1,7 +1,6 @@
 package me.redlez.venom.ui;
 
 import me.redlez.venom.integration.DiscordPresence;
-import me.redlez.venom.friends.FriendService;
 import me.redlez.venom.game.GameService;
 import me.redlez.venom.integration.UpdateChecker;
 
@@ -17,12 +16,7 @@ import javafx.geometry.Rectangle2D;
 
 public class ShellController {
  public static ShellController instance;
- @FXML private VBox sidebar, account;
- @FXML private HBox tabs, topAccount, footer;
- @FXML private Label signedInAs;
- @FXML private Button logoutButton;
- private final java.util.List<Button> nav = new java.util.ArrayList<>();
- private boolean inside; // past the sign-in screen
+ @FXML private VBox sidebar;
  @FXML private Region spacer;
  @FXML private Button maximizeButton;
  @FXML private Button update;
@@ -34,7 +28,6 @@ public class ShellController {
  private Rectangle2D restore;
 
  @FXML void initialize() { instance = this;
-  for (Node n : sidebar.getChildren()) if (n instanceof Button b && b.getUserData() != null) nav.add(b);
   UpdateChecker.latest.addListener((o, a, v) -> {
    update.setText("Update " + v);
    update.setVisible(true); update.setManaged(true);
@@ -59,48 +52,15 @@ public class ShellController {
   user.setText(name); GameService.username = name;
   GameService.prefs.put("username", name);
   loggedIn(true);
-  FriendService.start();
   resize(1100, 700, 900, 600);
-  open(nav.get(0));
+  open((Button) sidebar.getChildren().get(0));
  }
  @FXML void openUpdate() { UpdateChecker.update(); }
  void openPage(String page) {
-  nav.stream().filter(n -> page.equals(n.getUserData())).findFirst().ifPresent(this::open);
+  sidebar.getChildren().stream().filter(n -> page.equals(n.getUserData())).findFirst().ifPresent(n -> open((Button) n));
  }
- void goHome() { open(nav.get(0)); }
-
- /** Swaps stylesheets and moves the navigation, without reloading the page you're on. */
- void applyTheme() {
-  Theme.style(content.getScene().getStylesheets());
-  arrange();
- }
-
- /** Blocks keeps the navigation down the side; Ember puts it in the title bar. */
- private void arrange() {
-  boolean ember = Theme.ember();
-  sidebar.getChildren().removeAll(nav);
-  tabs.getChildren().clear();
-  if (ember) tabs.getChildren().setAll(nav);
-  else sidebar.getChildren().addAll(0, nav);
-
-  topAccount.getChildren().clear();
-  account.getChildren().clear();
-  if (ember) topAccount.getChildren().setAll(user, logoutButton);
-  else account.getChildren().setAll(signedInAs, user, logoutButton);
-
-  // The update button lives at the bottom of the sidebar, or the right of the status bar.
-  sidebar.getChildren().remove(update);
-  footer.getChildren().remove(update);
-  if (ember) footer.getChildren().add(update);
-  else sidebar.getChildren().add(sidebar.getChildren().indexOf(account), update);
-
-  show(sidebar, inside && !ember);
-  show(tabs, inside && ember);
-  show(topAccount, inside && ember);
- }
- private static void show(Node node, boolean on) { node.setVisible(on); node.setManaged(on); }
+ void goHome() { open((Button) sidebar.getChildren().get(0)); }
  @FXML void logout() {
-  FriendService.signOut();
   GameService.prefs.remove("username");
   showLogin();
   DiscordPresence.browsing("Signing in");
@@ -108,8 +68,7 @@ public class ShellController {
  }
  private void showLogin() { loggedIn(false); show("Login"); }
  private void loggedIn(boolean in) {
-  inside = in;
-  arrange();
+  sidebar.setVisible(in); sidebar.setManaged(in);
   spacer.setVisible(!in); spacer.setManaged(!in);
   maximizeButton.setVisible(in); maximizeButton.setManaged(in);
  }
@@ -124,7 +83,7 @@ public class ShellController {
  }
  @FXML void navigate(ActionEvent e) { open((Button) e.getSource()); }
  private void open(Button b) {
-  nav.forEach(n -> n.getStyleClass().remove("active"));
+  sidebar.getChildren().forEach(n -> n.getStyleClass().remove("active"));
   b.getStyleClass().add("active");
   show((String) b.getUserData());
   DiscordPresence.browsing(switch ((String) b.getUserData()) {
@@ -136,7 +95,7 @@ public class ShellController {
  }
  private void show(String page) {
   try {
-   Parent view = FXMLLoader.load(getClass().getResource("/me/redlez/venom/fxml/" + page + (page.equals("Home") && Theme.ember() ? "Ember" : "") + ".fxml"));
+   Parent view = FXMLLoader.load(getClass().getResource("/me/redlez/venom/fxml/" + page + ".fxml"));
    content.getChildren().setAll(view);
    var fade = new javafx.animation.FadeTransition(javafx.util.Duration.millis(160), view);
    fade.setFromValue(0); fade.setToValue(1); fade.play();
