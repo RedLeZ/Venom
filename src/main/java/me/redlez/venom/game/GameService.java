@@ -1,6 +1,7 @@
 package me.redlez.venom.game;
 
 import me.redlez.venom.integration.DiscordPresence;
+import me.redlez.venom.friends.LanLink;
 import me.redlez.venom.ui.JavaPrompt;
 import me.redlez.venom.pack.ModpackService;
 
@@ -110,6 +111,12 @@ public final class GameService {
     if (prefs.getBoolean("fullscreen", false)) request.addGameArgument("--fullscreen");
     if (width > 0 && height > 0) request.resolution(width, height);
     if (!args.isEmpty()) for (String a : args.split("\\s+")) request.addJvmArgument(a);
+    VenomConnect.remove(instance); // left over from a crash
+    if (VenomConnect.enabled() && VenomConnect.supports(version, loader)) {
+     Platform.runLater(() -> status.set("Adding Venom Connect..."));
+     VenomConnect.install(instance);
+    }
+    LanLink.gameStarting(instance);
     GameProcess game = runtime.launch(request.build());
     remember(version, loader, loaderVersion, instance);
     long began = System.currentTimeMillis();
@@ -118,6 +125,7 @@ public final class GameService {
     var pack = ModpackService.installed(instance.getFileName().toString());
     DiscordPresence.playing("Playing Minecraft " + version, pack == null ? loader : pack.getProperty("name", loader));
     int code = game.waitFor();
+    VenomConnect.remove(instance);
     prefs.putLong("playSeconds", prefs.getLong("playSeconds", 0) + (System.currentTimeMillis() - began) / 1000);
     Platform.runLater(() -> status.set(code == 0 ? "Minecraft closed" : "Minecraft crashed (code " + code + "). See the log in Settings."));
    } catch (Exception e) {
@@ -125,6 +133,7 @@ public final class GameService {
     Platform.runLater(() -> status.set("Couldn't start: " + e.getMessage()));
    } finally {
     DiscordPresence.stopped();
+    LanLink.gameStopped();
     Platform.runLater(() -> busy.set(false));
    }
   }, "venom-game");

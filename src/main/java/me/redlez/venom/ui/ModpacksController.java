@@ -16,7 +16,7 @@ import java.util.function.Consumer;
 public class ModpacksController {
  @FXML private TextField query;
  @FXML private ComboBox<String> version, category, sort;
- @FXML private HBox rail;
+ @FXML private Pane rail;
  @FXML private ScrollPane scroll;
  @FXML private Button previousButton, nextButton;
  @FXML private Label pageLabel;
@@ -43,11 +43,33 @@ public class ModpacksController {
   versions.getSelectionModel().selectedIndexProperty().addListener((o, a, i) -> {
    if (i.intValue() >= 0) changelog.setText(Json.string(Json.get(releases.get(i.intValue()), "changelog"), ""));
   });
+  if (Theme.ember()) standRail();
   loadLoaderIcons();
   search();
   if (pending != null) { open(pending[0], pending[1]); pending = null; }
  }
  private final javafx.beans.value.ChangeListener<Boolean> busyListener = (o, a, b) -> refresh();
+ /** Ember stands the loader filters in a column beside the results, icon above name. */
+ private void standRail() {
+  var page = (VBox) rail.getParent();
+  var results = (javafx.scene.Node) page.getChildren().get(page.getChildren().indexOf(rail) + 1);
+  var column = new VBox(8);
+  column.getStyleClass().add("rail-column");
+  column.getChildren().setAll(rail.getChildren());
+  for (var node : column.getChildren()) {
+   Button button = (Button) node;
+   button.setContentDisplay(ContentDisplay.TOP);
+   button.setMaxWidth(Double.MAX_VALUE);
+   if (button.getText().startsWith("All")) button.setText("All");
+  }
+  var row = new HBox(14, column);
+  VBox.setVgrow(row, Priority.ALWAYS);
+  page.getChildren().set(page.getChildren().indexOf(rail), row);
+  page.getChildren().remove(results);
+  HBox.setHgrow(results, Priority.ALWAYS);
+  row.getChildren().add(results);
+  rail = column;
+ }
  /** Uses the loader icons Modrinth publishes; the names stay if they can't be loaded. */
  private void loadLoaderIcons() {
   load(() -> Json.array(ModpackService.get("tag/loader")), tags -> {

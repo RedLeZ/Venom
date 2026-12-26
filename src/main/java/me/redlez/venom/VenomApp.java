@@ -67,6 +67,8 @@ public class VenomApp extends javafx.application.Application {
     }));
  }
 
+ @Override public void stop() { me.redlez.venom.friends.FriendService.shutdown(); }
+
  /** Registers the display font so the stylesheet can use it by name. */
  private static void loadFonts() {
   for (String weight : new String[]{"Bold", "SemiBold"}) {
@@ -125,7 +127,7 @@ public class VenomApp extends javafx.application.Application {
  }
 
  private Scene styled(Scene scene) {
-  scene.getStylesheets().add(getClass().getResource("/me/redlez/venom/css/venom.css").toExternalForm());
+  me.redlez.venom.ui.Theme.style(scene.getStylesheets());
   return scene;
  }
 }

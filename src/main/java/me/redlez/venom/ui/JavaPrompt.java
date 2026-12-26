@@ -36,7 +36,7 @@ public final class JavaPrompt {
   Window.getWindows().stream().filter(Window::isShowing).findFirst().ifPresent(stage::initOwner);
   stage.initModality(Modality.WINDOW_MODAL);
   Scene scene = new Scene(box);
-  scene.getStylesheets().add(JavaPrompt.class.getResource("/me/redlez/venom/css/venom.css").toExternalForm());
+  Theme.style(scene.getStylesheets());
   stage.setScene(scene);
 
   yes.setOnAction(e -> {
