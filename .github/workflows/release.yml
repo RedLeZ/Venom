@@ -25,6 +25,21 @@ jobs:
         with:
           fetch-depth: 0
 
+      # The mod's build tools need JDK 25; the launcher is set back to 21 right after.
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Build Venom Connect
+        shell: pwsh
+        working-directory: mod
+        run: |
+          .\gradlew.bat build
+          if ($LASTEXITCODE) { throw 'Mod build failed' }
+          New-Item -ItemType Directory -Force ..\src\main\resources\me\redlez\venom\mods | Out-Null
+          Copy-Item build\libs\venom-lan-1.0.0.jar ..\src\main\resources\me\redlez\venom\mods\venom-connect.jar
+
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
