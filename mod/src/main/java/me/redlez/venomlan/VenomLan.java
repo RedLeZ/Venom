@@ -69,6 +69,7 @@ public final class VenomLan implements ClientModInitializer {
     }
     return;
    }
+   if (server.usesAuthentication()) server.setUsesAuthentication(false);
    var addresses = new ArrayList<String>();
    for (var card : Collections.list(NetworkInterface.getNetworkInterfaces())) {
     if (!card.isUp() || card.isLoopback()) continue;
