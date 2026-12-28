@@ -8,7 +8,7 @@ Not affiliated with Mojang or Microsoft.
 
     .\mvnw.cmd clean javafx:run
 
-Play is blocked until account verification is connected (`GameService.verified()`).
+
 
 ## Status
 
