@@ -13,6 +13,8 @@ public final class GamepadInput {
  public static synchronized void start() {
   if (started) return;
   started = true;
+  // GLFW only works on a Mac's first thread, which JavaFX is already using.
+  if (System.getProperty("os.name", "").startsWith("Mac")) { error = "The controller preview isn't available on macOS yet."; return; }
   Thread t = new Thread(GamepadInput::poll, "venom-gamepad");
   t.setDaemon(true); t.start();
  }

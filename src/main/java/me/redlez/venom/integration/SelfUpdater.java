@@ -19,13 +19,19 @@ public final class SelfUpdater {
  /** The release zip: where it is and what it must look like. sha256 is empty if GitHub didn't give one. */
  record Package(String url, long size, String sha256) {}
 
+ static boolean mac() { return System.getProperty("os.name", "").startsWith("Mac"); }
+
+ /** Where an update is unpacked. On a Mac that is beside Venom.app, never inside it. */
+ private static Path workFolder(Path dir) { return mac() ? dir.resolveSibling(".venom-update") : dir.resolve(".update"); }
+
  /** The installed app's folder, or null when running from an IDE or anywhere we can't replace it. */
  static Path installFolder() {
   String exe = System.getProperty("jpackage.app-path"); // set by the packaged Venom.exe
-  if (exe == null || !System.getProperty("os.name", "").startsWith("Windows")) return null;
-  Path dir = Path.of(exe).getParent();
+  if (exe == null || !mac() && !System.getProperty("os.name", "").startsWith("Windows")) return null;
+  // Venom.app/Contents/MacOS/Venom on a Mac, Venom/Venom.exe on Windows.
+  Path dir = mac() ? Path.of(exe).getParent().getParent().getParent() : Path.of(exe).getParent();
   try {
-   Files.delete(Files.createTempFile(dir, "write-test", null));
+   Files.delete(Files.createTempFile(mac() ? dir.getParent() : dir, "write-test", null));
    return dir;
   } catch (IOException e) {
    return null; // for example inside Program Files
@@ -36,7 +42,7 @@ public final class SelfUpdater {
  static void install(Package update, Path dir) {
   GameService.busy.set(true); GameService.progress.set(0); GameService.status.set("Downloading update...");
   Thread t = new Thread(() -> {
-   Path work = dir.resolve(".update");
+   Path work = workFolder(dir);
    try {
     synchronized (LOCK) { delete(work); }  // wait for the startup clean-up, if it is still going
     Files.createDirectories(work);
@@ -83,6 +89,7 @@ public final class SelfUpdater {
 
  /** Unpacks the zip and returns its Venom folder, after making sure it really holds the app. */
  static Path unzip(Path zip, Path into) throws IOException {
+  if (mac()) return unzipMac(zip, into);
   Path root = Files.createDirectories(into).toAbsolutePath().normalize();
   try (var in = new ZipInputStream(Files.newInputStream(zip))) {
    for (ZipEntry e; (e = in.getNextEntry()) != null; ) {
@@ -102,7 +109,30 @@ public final class SelfUpdater {
   return app;
  }
 
+ /** ditto keeps the links and run permissions that Java's zip reader would lose. */
+ private static Path unzipMac(Path zip, Path into) throws IOException {
+  Files.createDirectories(into);
+  var process = new ProcessBuilder("/usr/bin/ditto", "-x", "-k", zip.toString(), into.toString())
+    .redirectOutput(ProcessBuilder.Redirect.DISCARD).redirectError(ProcessBuilder.Redirect.DISCARD).start();
+  try { if (process.waitFor() != 0) throw new IOException("couldn't unpack the update"); }
+  catch (InterruptedException e) { Thread.currentThread().interrupt(); throw new IOException(e); }
+  Path app = into.resolve("Venom.app");
+  if (!Files.isExecutable(app.resolve("Contents/MacOS/Venom"))) throw new IOException("the download doesn't contain the launcher");
+  return app;
+ }
+
  private static void startSwap(Path dir, Path fresh, Path work) throws IOException {
+  if (mac()) {
+   Path script = work.resolve("apply-update.sh");
+   try (var in = SelfUpdater.class.getResourceAsStream("/me/redlez/venom/update/apply-update.sh")) {
+    Files.copy(in, script);
+   }
+   new ProcessBuilder("/bin/sh", script.toString(), Long.toString(ProcessHandle.current().pid()), dir.toString(), fresh.toString())
+     .directory(new File(System.getProperty("java.io.tmpdir")))
+     .redirectOutput(ProcessBuilder.Redirect.DISCARD).redirectError(ProcessBuilder.Redirect.DISCARD)
+     .start();
+   return;
+  }
   Path script = work.resolve("apply-update.ps1");
   try (var in = SelfUpdater.class.getResourceAsStream("/me/redlez/venom/update/apply-update.ps1")) {
    Files.copy(in, script);
@@ -121,7 +151,7 @@ public final class SelfUpdater {
   Path dir = installFolder();
   if (dir == null) return;
   Thread t = new Thread(() -> {
-   try { synchronized (LOCK) { delete(dir.resolve(".update")); } }
+   try { synchronized (LOCK) { delete(workFolder(dir)); } }
    catch (IOException ignored) {} // something still open: the next start tries again
   }, "venom-update-cleanup");
   t.setDaemon(true); t.start();

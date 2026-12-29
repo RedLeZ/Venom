@@ -10,14 +10,44 @@ final class Vault {
 
  /** Returns null when there's no account yet. Never replaces a file it can't read. */
  static String load() throws IOException {
+  if (mac()) return keychainLoad();
   if (!Files.exists(FILE)) return null;
   return dpapi("$s = ConvertTo-SecureString ([Console]::In.ReadLine()); [Console]::Out.Write((New-Object Net.NetworkCredential('', $s)).Password)",
     Files.readString(FILE).trim());
  }
  static void save(String phrase) throws IOException {
+  if (mac()) { keychainSave(phrase); return; }
   String sealed = dpapi("ConvertFrom-SecureString (ConvertTo-SecureString ([Console]::In.ReadLine()) -AsPlainText -Force)", phrase);
   Files.writeString(FILE, sealed);
  }
+ // macOS keeps it in the login Keychain.
+ private static boolean mac() { return System.getProperty("os.name", "").startsWith("Mac"); }
+ private static String keychainLoad() throws IOException {
+  var process = new ProcessBuilder("/usr/bin/security", "find-generic-password", "-a", "venom", "-s", "me.redlez.venom", "-w")
+    .redirectError(ProcessBuilder.Redirect.DISCARD).start();
+  String result = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8).trim();
+  int code = finish(process);
+  if (code == 44) return null; // nothing saved yet
+  if (code != 0 || result.isEmpty()) throw new IOException("The Keychain couldn't open your account");
+  return result;
+ }
+ private static void keychainSave(String phrase) throws IOException {
+  String words = phrase.trim();
+  if (!words.matches("[A-Za-z ]+")) throw new IOException("Unexpected characters in the phrase");
+  // "security -i" reads the command from stdin, so the phrase stays out of the process list.
+  var process = new ProcessBuilder("/usr/bin/security", "-i")
+    .redirectOutput(ProcessBuilder.Redirect.DISCARD).redirectError(ProcessBuilder.Redirect.DISCARD).start();
+  try (var out = process.getOutputStream()) {
+   out.write(("add-generic-password -U -a venom -s me.redlez.venom -w \"" + words + "\"\n").getBytes(StandardCharsets.UTF_8));
+  }
+  finish(process);
+  if (!words.equals(keychainLoad())) throw new IOException("The Keychain couldn't save your account");
+ }
+ private static int finish(Process process) throws IOException {
+  try { return process.waitFor(); }
+  catch (InterruptedException e) { Thread.currentThread().interrupt(); throw new IOException(e); }
+ }
+
  // The phrase goes through stdin, so it never shows up in the process list.
  private static String dpapi(String script, String input) throws IOException {
   var process = new ProcessBuilder("powershell", "-NoProfile", "-NonInteractive", "-Command", "$ErrorActionPreference='Stop'; " + script)

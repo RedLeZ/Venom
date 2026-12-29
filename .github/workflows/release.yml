@@ -18,35 +18,17 @@ concurrency:
   group: release
 
 jobs:
-  release:
-    runs-on: windows-latest
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.pick.outputs.version }}
     steps:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0
 
-      # The mod's build tools need JDK 25; the launcher is set back to 21 right after.
-      - uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: '25'
-
-      - name: Build Venom Connect
-        shell: pwsh
-        working-directory: mod
-        run: |
-          .\gradlew.bat build
-          if ($LASTEXITCODE) { throw 'Mod build failed' }
-          New-Item -ItemType Directory -Force ..\src\main\resources\me\redlez\venom\mods | Out-Null
-          Copy-Item build\libs\venom-lan-1.0.0.jar ..\src\main\resources\me\redlez\venom\mods\venom-connect.jar
-
-      - uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: '21'
-          cache: maven
-
       - name: Pick the version
+        id: pick
         shell: pwsh
         env:
           REQUESTED: ${{ inputs.version }}
@@ -61,11 +43,53 @@ jobs:
           }
           if ($version -notmatch '^\d+\.\d+\.\d+$') { throw "Version must look like 1.2.3, got '$version'" }
           if (git tag -l "v$version") { throw "v$version already exists" }
-          "VERSION=$version" >> $env:GITHUB_ENV
+          "version=$version" >> $env:GITHUB_OUTPUT
 
-      - name: Write version and repository into the app
+      # The mod's build tools need JDK 25. The jar is the same for every system.
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Build Venom Connect
+        working-directory: mod
+        run: bash ./gradlew build
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mod
+          path: mod/build/libs/venom-lan-1.0.0.jar
+
+  build:
+    needs: prepare
+    strategy:
+      matrix:
+        include:
+          - { os: windows-latest, name: windows }
+          - { os: macos-latest, name: mac-arm64 }
+          - { os: macos-15-intel, name: mac-intel }
+    runs-on: ${{ matrix.os }}
+    env:
+      VERSION: ${{ needs.prepare.outputs.version }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: mod
+          path: modjar
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Add the mod and write the version into the app
         shell: pwsh
         run: |
+          New-Item -ItemType Directory -Force src/main/resources/me/redlez/venom/mods | Out-Null
+          Copy-Item modjar/venom-lan-1.0.0.jar src/main/resources/me/redlez/venom/mods/venom-connect.jar
           $file = 'src/main/java/me/redlez/venom/integration/UpdateChecker.java'
           $code = Get-Content $file -Raw
           $code = $code -replace 'VERSION = "[^"]*"', "VERSION = `"$env:VERSION`""
@@ -76,20 +100,36 @@ jobs:
       - name: Build
         shell: pwsh
         run: |
-          .\mvnw.cmd -B clean package dependency:copy-dependencies "-DoutputDirectory=target/libs" "-DincludeScope=runtime"
+          $mvn = if ($IsWindows) { '.\mvnw.cmd' } else { 'mvn' }
+          & $mvn -B clean package dependency:copy-dependencies "-DoutputDirectory=target/libs" "-DincludeScope=runtime"
           if ($LASTEXITCODE) { throw 'Maven build failed' }
-          $jar = (Get-ChildItem target\*.jar).Name
-          Copy-Item "target\$jar" target\libs\
-          jpackage --type app-image --name Venom --dest dist --icon packaging/venom.ico --app-version $env:VERSION `
-            --input target\libs --main-jar $jar --main-class me.redlez.venom.Launcher `
-            --add-modules java.desktop,java.net.http,java.prefs,jdk.management,jdk.crypto.ec,jdk.unsupported,java.scripting,java.logging
+          $jar = (Get-ChildItem target/*.jar).Name
+          Copy-Item "target/$jar" target/libs/
+          $icon = if ($IsWindows) { 'packaging/venom.ico' } else { 'packaging/venom.icns' }
+          jpackage --type app-image --name Venom --dest dist --icon $icon --app-version $env:VERSION `
+            --input target/libs --main-jar $jar --main-class me.redlez.venom.Launcher `
+            --add-modules "java.desktop,java.net.http,java.prefs,jdk.management,jdk.crypto.ec,jdk.unsupported,java.scripting,java.logging"
           if ($LASTEXITCODE) { throw 'jpackage failed' }
-          Compress-Archive -Path dist\Venom -DestinationPath "Venom-$env:VERSION-windows.zip"
+          $zip = "Venom-$env:VERSION-${{ matrix.name }}.zip"
+          if ($IsWindows) { Compress-Archive -Path dist/Venom -DestinationPath $zip }
+          else { ditto -c -k --keepParent dist/Venom.app $zip }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-${{ matrix.name }}
+          path: Venom-*.zip
+
+  publish:
+    needs: [prepare, build]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: app-*
+          merge-multiple: true
 
       - name: Publish release
-        shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release create "v$env:VERSION" "Venom-$env:VERSION-windows.zip" --title "Venom $env:VERSION" --generate-notes --target $env:GITHUB_SHA
-          if ($LASTEXITCODE) { throw 'Release failed' }
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: gh release create "v$VERSION" Venom-*.zip --repo "$GITHUB_REPOSITORY" --title "Venom $VERSION" --generate-notes --target "$GITHUB_SHA"

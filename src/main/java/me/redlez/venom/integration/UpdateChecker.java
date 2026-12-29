@@ -44,10 +44,15 @@ public final class UpdateChecker {
    String name = Json.string(Json.get(asset, "name"), ""), url = Json.string(Json.get(asset, "browser_download_url"), "");
    long size = Json.longValue(Json.get(asset, "size"), 0);
    // Only ever install a file from this project's own releases.
-   if (name.endsWith("-windows.zip") && size > 0 && url.toLowerCase().startsWith("https://github.com/" + REPO.toLowerCase() + "/releases/download/"))
+   if (name.endsWith(suffix()) && size > 0 && url.toLowerCase().startsWith("https://github.com/" + REPO.toLowerCase() + "/releases/download/"))
     return new SelfUpdater.Package(url, size, Json.string(Json.get(asset, "digest"), "").replaceFirst("^sha256:", ""));
   }
   return null;
+ }
+
+ private static String suffix() {
+  if (!SelfUpdater.mac()) return "-windows.zip";
+  return System.getProperty("os.arch", "").equals("aarch64") ? "-mac-arm64.zip" : "-mac-intel.zip";
  }
 
  /** Installs the update in place. Where that isn't possible, opens the download page instead. */
@@ -68,7 +73,10 @@ public final class UpdateChecker {
  }
 
  private static void openPage() {
-  try { new ProcessBuilder("rundll32", "url.dll,FileProtocolHandler", page).start(); }
+  try {
+   if (SelfUpdater.mac()) new ProcessBuilder("/usr/bin/open", page).start();
+   else new ProcessBuilder("rundll32", "url.dll,FileProtocolHandler", page).start();
+  }
   catch (java.io.IOException e) { GameService.status.set("Couldn't open the browser: " + e.getMessage()); }
  }
 }
