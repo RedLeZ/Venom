@@ -22,6 +22,8 @@ public final class LanLink {
  public static synchronized void gameStopped() {
   delete("lan-host.properties");
   delete("lan-join.properties");
+  delete("friends.txt");
+  delete("skins.txt");
   folder = null;
  }
 
@@ -50,6 +52,21 @@ public final class LanLink {
  static synchronized void keepOnly(Collection<String> keys) {
   if (offers.keySet().retainAll(keys)) write();
  }
+
+ /** Whether this friend has a world open right now. */
+ static synchronized boolean isHosting(String key) { return offers.containsKey(key); }
+
+ /** The friend list the in-game screen shows. */
+ static synchronized void friends(String text) {
+  if (folder == null) return;
+  try {
+   Files.createDirectories(folder);
+   Files.writeString(folder.resolve("friends.txt"), text);
+  } catch (IOException e) { System.err.println("LAN link: " + e); }
+ }
+
+ /** The running game's venom folder, or null. */
+ static Path folder() { return folder; }
 
  // Friends' messages end up in a file and a connection, so only IPv4 and e4mc addresses get through.
  static boolean valid(String lan, String session, String mc) {

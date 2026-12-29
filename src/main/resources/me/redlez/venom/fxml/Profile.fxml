@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<VBox xmlns:fx="http://javafx.com/fxml/1" fx:controller="me.redlez.venom.ui.ProfileController" spacing="16" styleClass="page">
+<VBox spacing="2"><Label text="Profile" styleClass="title"/><Label text="Drag the figure to turn it." styleClass="muted"/></VBox>
+<HBox spacing="10"><TextField fx:id="name" promptText="Player name" onAction="#saveName" HBox.hgrow="ALWAYS"/><Button fx:id="saveName" text="Save name" onAction="#saveName" styleClass="primary"/></HBox>
+<HBox spacing="10" alignment="CENTER_LEFT"><Button text="Choose skin" onAction="#chooseSkin"/><Button text="Remove skin" onAction="#removeSkin"/><CheckBox fx:id="slim" text="Slim arms"/></HBox>
+<Label fx:id="message" styleClass="muted" wrapText="true"/>
+<StackPane fx:id="stage" VBox.vgrow="ALWAYS" minHeight="340"/>
+</VBox>

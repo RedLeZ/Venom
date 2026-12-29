@@ -5,7 +5,8 @@
   "name": "Venom Connect",
   "description": "Join your Venom friends automatically when they open to LAN.",
   "environment": "client",
-  "entrypoints": { "client": ["me.redlez.venomlan.VenomLan"] },
+  "entrypoints": { "client": ["me.redlez.venomlan.VenomLan", "me.redlez.venomlan.FriendsButton"] },
+  "mixins": ["venomlan.mixins.json"],
   "recommends": { "e4mc": "*" },
   "depends": { "minecraft": "1.21.1", "fabricloader": ">=0.16.0", "fabric-api": "*", "java": ">=21" }
 }

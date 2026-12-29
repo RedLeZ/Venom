@@ -95,8 +95,8 @@ public class HomeController {
   if (connect.isSelected()) {
    if (!VenomConnect.LOADER.equals(loader.getValue())) loaderBefore = loader.getValue();
    type.setValue("Release");
-   loader.setValue(VenomConnect.LOADER);
    loader.getItems().setAll(VenomConnect.LOADER);
+   loader.setValue(VenomConnect.LOADER);
   } else {
    loader.getItems().setAll("Vanilla", "Fabric", "Forge", "NeoForge", "Quilt");
    loader.setValue(loaderBefore != null ? loaderBefore : GameService.prefs.get("lastLoader", "Vanilla"));
@@ -218,6 +218,7 @@ public class HomeController {
  }
 
  private void showVersions() {
+  if (loader.getValue() == null) return; // the list is being swapped
   String wanted = switch (type.getValue()) { case "Snapshot" -> "snapshot"; case "Beta" -> "old_beta"; case "Alpha" -> "old_alpha"; default -> "release"; };
   Library.Choice current = version.getValue();
   String last = current != null ? current.key() : GameService.prefs.get("lastChoice", "");

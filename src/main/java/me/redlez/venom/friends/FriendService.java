@@ -38,6 +38,7 @@ public final class FriendService {
  private static long announcedAt;
  private static String announcedLan = "";
  private static String announcedName = "";
+ private static String announcedSkin = "";
  private static Timeline timer;
  private static volatile String wanted; // the Venom code we're looking up
  private static CompletableFuture<Void> search;
@@ -94,7 +95,7 @@ public final class FriendService {
    boolean changed = !state.equals(announced);
    String lan = state.equals("playing") ? LanLink.hosting() : "";
    boolean lanChanged = !lan.equals(announcedLan);
-   if (changed || lanChanged || !state.equals("offline") && !myName().equals(announcedName) || !state.equals("offline") && System.currentTimeMillis() - announcedAt >= 60_000) {
+   if (changed || lanChanged || !state.equals("offline") && !Skins.mine().concat("|" + Skins.slim()).equals(announcedSkin) || !state.equals("offline") && !myName().equals(announcedName) || !state.equals("offline") && System.currentTimeMillis() - announcedAt >= 60_000) {
     announcedLan = lan;
     // Coming online asks friends to answer, so we don't wait a minute to see them.
     announce(state, changed && announced.equals("offline"), friendKeys());
@@ -103,6 +104,15 @@ public final class FriendService {
   long now = System.currentTimeMillis();
   heard.forEach((key, p) -> presence.put(key, p.label(now)));
   LanLink.keepOnly(friendKeys().stream().filter(k -> !"offline".equals(presence.getOrDefault(k, "offline"))).toList());
+  var list = new StringBuilder();
+  for (Friend f : friends) {
+   if (f.state() != Friend.State.FRIEND) continue;
+   String status = LanLink.isHosting(f.key()) ? "hosting" : presence.getOrDefault(f.key(), "offline");
+   list.append(f.name().isBlank() ? f.code() : f.name()).append('\t').append(status).append('\n');
+  }
+  LanLink.friends(list.toString());
+  var folder = LanLink.folder();
+  if (folder != null) Skins.export(folder, myName(), friends.stream().filter(f -> f.state() == Friend.State.FRIEND).toList());
  }
 
  private static String myName() {
@@ -117,7 +127,9 @@ public final class FriendService {
   announced = state;
   announcedName = myName();
   announcedAt = System.currentTimeMillis();
-  return publish(Event.PRESENCE, to, "{\"type\":\"presence\",\"state\":\"" + state + "\",\"name\":\"" + announcedName + "\",\"reply\":" + askReply + (state.equals("playing") ? LanLink.hosting() : "") + "}", now());
+  announcedSkin = Skins.mine() + "|" + Skins.slim();
+  String skin = state.equals("offline") || Skins.mine().isEmpty() ? "" : ",\"skin\":\"" + Skins.mine() + "\",\"slim\":" + Skins.slim();
+  return publish(Event.PRESENCE, to, "{\"type\":\"presence\",\"state\":\"" + state + "\",\"name\":\"" + announcedName + "\",\"reply\":" + askReply + skin + (state.equals("playing") ? LanLink.hosting() : "") + "}", now());
  }
 
  /** Called on the JavaFX thread when an accepted friend's status arrives. */
@@ -137,8 +149,24 @@ public final class FriendService {
   if (!name.isEmpty() && !name.equals(friend.name()))
    put(new Friend(friend.key(), name, friend.state(), friend.time()));
   presence.put(event.from(), latest.label(latest.heard()));
+  String hash = Json.string(Json.get(data, "skin"), "");
+  if (Skins.heard(event.from(), hash, Json.bool(Json.get(data, "slim"), false)))
+   sendSkinMessage(event.from(), "{\"type\":\"skinreq\",\"hash\":\"" + hash + "\"}");
   if (Json.bool(Json.get(data, "reply"), false) && !myState().equals("offline")) announce(myState(), false, List.of(event.from()));
  }
+
+ /** Skin requests and replies, from accepted friends only. */
+ private static void skinMessage(Event event, String type, Object data) {
+  Friend friend = find(event.from());
+  if (friend == null || friend.state() != Friend.State.FRIEND || Math.abs(now() - event.time()) > 600) return;
+  if (type.equals("skin")) Skins.received(event.from(), Json.string(Json.get(data, "png"), ""));
+  if (type.equals("skinreq") && !myState().equals("offline")) {
+   String png = Skins.answer(event.from(), Json.string(Json.get(data, "hash"), ""));
+   if (png != null) sendSkinMessage(event.from(), "{\"type\":\"skin\",\"png\":\"" + png + "\"}");
+  }
+ }
+
+ private static void sendSkinMessage(String to, String text) { publish(Event.PRESENCE, List.of(to), text, now()); }
 
  public static void restore(String typed) {
   String words = Crypto.checkPhrase(typed);
@@ -318,7 +346,11 @@ public final class FriendService {
    Platform.runLater(() -> {
     if (mine != account || !seen.add(event.id())) return; // every relay delivers its own copy
     if (seen.size() > 500) seen.remove(seen.iterator().next());
-    if (event.kind() == Event.PRESENCE) { if (type.equals("presence")) heardFrom(event, data); return; }
+    if (event.kind() == Event.PRESENCE) {
+     if (type.equals("presence")) heardFrom(event, data);
+     else skinMessage(event, type, data);
+     return;
+    }
     var result = FriendBook.receive(find(event.from()), event.from(), type, name, event.time());
     if (result == null) return;
     put(result.friend());
