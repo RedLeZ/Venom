@@ -1,0 +1,30 @@
+app-id: io.github.redlez.Venom
+runtime: org.gnome.Platform
+runtime-version: '51'
+sdk: org.gnome.Sdk
+command: /app/venom/bin/Venom
+finish-args:
+  - --share=network
+  - --share=ipc
+  - --socket=x11
+  - --socket=pulseaudio
+  - --device=all
+  # Keeps the game, account and settings between runs, inside the app's own folder.
+  - --persist=.
+  - --filesystem=xdg-download:ro
+  - --filesystem=xdg-pictures:ro
+  - --filesystem=xdg-run/discord-ipc-0
+build-options:
+  strip: false
+  no-debuginfo: true
+modules:
+  - name: venom
+    buildsystem: simple
+    build-commands:
+      - mkdir -p /app/venom
+      - cp -r Venom/. /app/venom/
+      - install -Dm644 venom.png /app/share/icons/hicolor/256x256/apps/io.github.redlez.Venom.png
+      - install -Dm644 io.github.redlez.Venom.desktop /app/share/applications/io.github.redlez.Venom.desktop
+    sources:
+      - type: dir
+        path: ../../flatpak-src

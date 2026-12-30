@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Venom
+Comment=Minecraft launcher
+Exec=/app/venom/bin/Venom
+Icon=io.github.redlez.Venom
+Categories=Game;
+Terminal=false

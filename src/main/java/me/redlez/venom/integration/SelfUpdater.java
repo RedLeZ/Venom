@@ -22,7 +22,13 @@ public final class SelfUpdater {
  static boolean mac() { return System.getProperty("os.name", "").startsWith("Mac"); }
 
  /** Where an update is unpacked. On a Mac that is beside Venom.app, never inside it. */
- private static Path workFolder(Path dir) { return mac() ? dir.resolveSibling(".venom-update") : dir.resolve(".update"); }
+ private static Path workFolder(Path dir) {
+  if (setup(dir)) return Path.of(System.getProperty("java.io.tmpdir"), "venom-update"); // Program Files is read-only for us
+  return mac() ? dir.resolveSibling(".venom-update") : dir.resolve(".update");
+ }
+
+ /** True when the Windows installer put us here; it leaves its uninstaller beside the app. */
+ static boolean setup(Path dir) { return Files.isRegularFile(dir.resolve("unins000.exe")); }
 
  /** The installed app's folder, or null when running from an IDE or anywhere we can't replace it. */
  static Path installFolder() {
@@ -30,6 +36,7 @@ public final class SelfUpdater {
   if (exe == null || !mac() && !System.getProperty("os.name", "").startsWith("Windows")) return null;
   // Venom.app/Contents/MacOS/Venom on a Mac, Venom/Venom.exe on Windows.
   Path dir = mac() ? Path.of(exe).getParent().getParent().getParent() : Path.of(exe).getParent();
+  if (!mac() && setup(dir)) return dir; // updated by running the new installer
   try {
    Files.delete(Files.createTempFile(mac() ? dir.getParent() : dir, "write-test", null));
    return dir;
@@ -48,6 +55,14 @@ public final class SelfUpdater {
     Files.createDirectories(work);
     Path zip = work.resolve("update.zip");
     download(update, zip);
+    if (setup(dir)) {
+     Path installer = Files.move(zip, work.resolve("Venom-setup.exe"));
+     status("Starting the installer...");
+     // Windows asks for permission; the installer replaces the app and starts it again.
+     new ProcessBuilder(installer.toString(), "/SILENT", "/CLOSEAPPLICATIONS").start();
+     Platform.runLater(() -> { Platform.exit(); System.exit(0); });
+     return;
+    }
     status("Unpacking update...");
     Path fresh = unzip(zip, work.resolve("new"));
     Files.delete(zip);
@@ -125,7 +140,8 @@ public final class SelfUpdater {
   if (mac()) {
    Path script = work.resolve("apply-update.sh");
    try (var in = SelfUpdater.class.getResourceAsStream("/me/redlez/venom/update/apply-update.sh")) {
-    Files.copy(in, script);
+       assert in != null;
+       Files.copy(in, script);
    }
    new ProcessBuilder("/bin/sh", script.toString(), Long.toString(ProcessHandle.current().pid()), dir.toString(), fresh.toString())
      .directory(new File(System.getProperty("java.io.tmpdir")))
@@ -135,7 +151,8 @@ public final class SelfUpdater {
   }
   Path script = work.resolve("apply-update.ps1");
   try (var in = SelfUpdater.class.getResourceAsStream("/me/redlez/venom/update/apply-update.ps1")) {
-   Files.copy(in, script);
+      assert in != null;
+      Files.copy(in, script);
   }
   new ProcessBuilder("powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden",
     "-File", script.toString(), "-ProcessId", Long.toString(ProcessHandle.current().pid()),

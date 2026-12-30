@@ -68,6 +68,7 @@ jobs:
           - { os: windows-latest, name: windows }
           - { os: macos-latest, name: mac-arm64 }
           - { os: macos-15-intel, name: mac-intel }
+          - { os: ubuntu-latest, name: linux }
     runs-on: ${{ matrix.os }}
     env:
       VERSION: ${{ needs.prepare.outputs.version }}
@@ -105,19 +106,40 @@ jobs:
           if ($LASTEXITCODE) { throw 'Maven build failed' }
           $jar = (Get-ChildItem target/*.jar).Name
           Copy-Item "target/$jar" target/libs/
-          $icon = if ($IsWindows) { 'packaging/venom.ico' } else { 'packaging/venom.icns' }
+          $icon = if ($IsWindows) { 'packaging/venom.ico' } elseif ($IsMacOS) { 'packaging/venom.icns' } else { 'packaging/linux/venom.png' }
           jpackage --type app-image --name Venom --dest dist --icon $icon --app-version $env:VERSION `
             --input target/libs --main-jar $jar --main-class me.redlez.venom.Launcher `
             --add-modules "java.desktop,java.net.http,java.prefs,jdk.management,jdk.crypto.ec,jdk.unsupported,java.scripting,java.logging"
           if ($LASTEXITCODE) { throw 'jpackage failed' }
           $zip = "Venom-$env:VERSION-${{ matrix.name }}.zip"
-          if ($IsWindows) { Compress-Archive -Path dist/Venom -DestinationPath $zip }
-          else { ditto -c -k --keepParent dist/Venom.app $zip }
+          if ($IsWindows) {
+            Compress-Archive -Path dist/Venom -DestinationPath $zip
+            choco install innosetup -y --no-progress
+            $iscc = (Get-ChildItem "C:/Program Files*/Inno Setup*/ISCC.exe" | Select-Object -First 1).FullName
+            & $iscc "/DVersion=$env:VERSION" packaging/venom.iss
+            if ($LASTEXITCODE) { throw 'Installer build failed' }
+          } elseif ($IsMacOS) {
+            ditto -c -k --keepParent dist/Venom.app $zip
+            jpackage --type dmg --app-image dist/Venom.app --name Venom --app-version $env:VERSION --dest dmg
+            if ($LASTEXITCODE) { throw 'DMG build failed' }
+            Move-Item dmg/*.dmg "Venom-$env:VERSION-${{ matrix.name }}.dmg"
+          }
+
+      - name: Build the Flatpak
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y flatpak flatpak-builder
+          flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+          mkdir flatpak-src
+          cp -r dist/Venom packaging/linux/. flatpak-src/
+          flatpak-builder --user --disable-rofiles-fuse --install-deps-from=flathub --force-clean --repo=repo build-flatpak packaging/linux/io.github.redlez.Venom.yml
+          flatpak build-bundle --runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo repo "Venom-$VERSION-linux.flatpak" io.github.redlez.Venom
 
       - uses: actions/upload-artifact@v4
         with:
           name: app-${{ matrix.name }}
-          path: Venom-*.zip
+          path: Venom-*
 
   publish:
     needs: [prepare, build]
@@ -132,4 +154,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.prepare.outputs.version }}
-        run: gh release create "v$VERSION" Venom-*.zip --repo "$GITHUB_REPOSITORY" --title "Venom $VERSION" --generate-notes --target "$GITHUB_SHA"
+        run: gh release create "v$VERSION" Venom-* --repo "$GITHUB_REPOSITORY" --title "Venom $VERSION" --generate-notes --target "$GITHUB_SHA"

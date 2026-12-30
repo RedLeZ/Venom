@@ -11,15 +11,26 @@ final class Vault {
  /** Returns null when there's no account yet. Never replaces a file it can't read. */
  static String load() throws IOException {
   if (mac()) return keychainLoad();
+  if (linux()) return Files.exists(FILE) ? Files.readString(FILE).trim() : null;
   if (!Files.exists(FILE)) return null;
   return dpapi("$s = ConvertTo-SecureString ([Console]::In.ReadLine()); [Console]::Out.Write((New-Object Net.NetworkCredential('', $s)).Password)",
     Files.readString(FILE).trim());
  }
  static void save(String phrase) throws IOException {
   if (mac()) { keychainSave(phrase); return; }
+  if (linux()) { privateSave(phrase); return; }
   String sealed = dpapi("ConvertFrom-SecureString (ConvertTo-SecureString ([Console]::In.ReadLine()) -AsPlainText -Force)", phrase);
   Files.writeString(FILE, sealed);
  }
+ // Linux: a plain file only this user can read. Not encrypted, unlike Windows and macOS.
+ private static boolean linux() { return System.getProperty("os.name", "").startsWith("Linux"); }
+ private static void privateSave(String phrase) throws IOException {
+  var owner = java.nio.file.attribute.PosixFilePermissions.fromString("rw-------");
+  if (!Files.exists(FILE)) Files.createFile(FILE, java.nio.file.attribute.PosixFilePermissions.asFileAttribute(owner));
+  Files.setPosixFilePermissions(FILE, owner);
+  Files.writeString(FILE, phrase);
+ }
+
  // macOS keeps it in the login Keychain.
  private static boolean mac() { return System.getProperty("os.name", "").startsWith("Mac"); }
  private static String keychainLoad() throws IOException {

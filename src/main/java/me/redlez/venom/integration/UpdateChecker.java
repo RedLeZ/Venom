@@ -4,7 +4,6 @@ import me.redlez.venom.game.GameService;
 import me.redlez.venom.pack.ModpackService;
 
 import javafx.application.Platform;
-import javafx.scene.control.Button;
 import javafx.beans.property.*;
 import me.redlez.dragonruntime.internal.Json;
 import java.util.concurrent.*;
@@ -28,7 +27,7 @@ public final class UpdateChecker {
    Object release = Json.parse(ModpackService.http.getText("https://api.github.com/repos/" + REPO + "/releases/latest"));
    String tag = Json.string(Json.get(release, "tag_name"), "").replaceFirst("^[vV]", "");
    String url = Json.string(Json.get(release, "html_url"), "");
-   if (!newer(tag, VERSION) || !url.startsWith("https://github.com/")) return "You're up to date (" + VERSION + ")";
+   if (!newer(tag) || !url.startsWith("https://github.com/")) return "You're up to date (" + VERSION + ")";
    page = url;
    download = findDownload(release);
    Platform.runLater(() -> latest.set(tag));
@@ -51,7 +50,10 @@ public final class UpdateChecker {
  }
 
  private static String suffix() {
-  if (!SelfUpdater.mac()) return "-windows.zip";
+  if (!SelfUpdater.mac()) {
+   var dir = SelfUpdater.installFolder();
+   return dir != null && SelfUpdater.setup(dir) ? "-setup.exe" : "-windows.zip";
+  }
   return System.getProperty("os.arch", "").equals("aarch64") ? "-mac-arm64.zip" : "-mac-intel.zip";
  }
 
@@ -62,9 +64,9 @@ public final class UpdateChecker {
   else SelfUpdater.install(download, dir);
  }
 
- private static boolean newer(String a, String b) {
+ private static boolean newer(String a) {
   if (!a.matches("\\d{1,6}(\\.\\d{1,6})*")) return false;
-  String[] x = a.split("\\."), y = b.split("\\.");
+  String[] x = a.split("\\."), y = UpdateChecker.VERSION.split("\\.");
   for (int i = 0; i < Math.max(x.length, y.length); i++) {
    int m = i < x.length ? Integer.parseInt(x[i]) : 0, n = i < y.length ? Integer.parseInt(y[i]) : 0;
    if (m != n) return m > n;
@@ -75,6 +77,7 @@ public final class UpdateChecker {
  private static void openPage() {
   try {
    if (SelfUpdater.mac()) new ProcessBuilder("/usr/bin/open", page).start();
+   else if (System.getProperty("os.name", "").startsWith("Linux")) new ProcessBuilder("xdg-open", page).start();
    else new ProcessBuilder("rundll32", "url.dll,FileProtocolHandler", page).start();
   }
   catch (java.io.IOException e) { GameService.status.set("Couldn't open the browser: " + e.getMessage()); }

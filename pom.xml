@@ -113,5 +113,10 @@
       <activation><os><family>mac</family><arch>aarch64</arch></os></activation>
       <properties><lwjgl.natives>natives-macos-arm64</lwjgl.natives></properties>
     </profile>
+    <profile>
+      <id>linux</id>
+      <activation><os><name>linux</name></os></activation>
+      <properties><lwjgl.natives>natives-linux</lwjgl.natives></properties>
+    </profile>
   </profiles>
 </project>
